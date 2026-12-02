@@ -1,6 +1,7 @@
-import { Brand, Card, Heading, Text } from '@fluxui-dev/react';
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface Props {
     title: string;
@@ -13,28 +14,27 @@ export default function AuthLayout({ title, description, footer, children }: Pro
     const { name } = usePage().props;
 
     return (
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-zinc-50 p-6 dark:bg-zinc-900">
-            <Brand
-                href="/"
-                name={name}
-                logo={<span className="font-semibold">{name.charAt(0)}</span>}
-                logoClassName="bg-accent text-accent-foreground"
-            />
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
+            <Link href="/" className="flex items-center gap-2 text-sm font-medium">
+                <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                    {name.charAt(0)}
+                </span>
+                {name}
+            </Link>
 
-            <div className="w-full max-w-sm">
-                <Card size="lg">
-                    <div className="mb-6 text-center">
-                        <Heading size="xl" level={1}>
-                            {title}
-                        </Heading>
-                        <Text className="mt-2">{description}</Text>
-                    </div>
-
-                    {children}
+            <main className="flex w-full max-w-sm flex-col gap-6">
+                <Card>
+                    <CardHeader className="text-center">
+                        <CardTitle>
+                            <h1 className="text-xl">{title}</h1>
+                        </CardTitle>
+                        <CardDescription>{description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>{children}</CardContent>
                 </Card>
 
-                {footer && <Text className="mt-6 text-center">{footer}</Text>}
-            </div>
+                {footer && <p className="text-center text-sm text-muted-foreground">{footer}</p>}
+            </main>
         </div>
     );
 }

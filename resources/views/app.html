@@ -7,7 +7,7 @@
         <script>
             (() => {
                 let saved;
-                try { saved = localStorage['flux.appearance']; } catch {}
+                try { saved = localStorage['appearance']; } catch {}
                 const media = matchMedia('(prefers-color-scheme: dark)');
                 const dark = saved ? saved === 'dark' : media.matches;
                 const html = document.documentElement;

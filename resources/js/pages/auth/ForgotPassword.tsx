@@ -1,6 +1,10 @@
-import { Button, Callout, Input, Link } from '@fluxui-dev/react';
 import { Form, Head, usePage } from '@inertiajs/react';
+import { CircleCheckIcon } from 'lucide-react';
 
+import { SubmitButton, TextField } from '@/components/form-field';
+import { TextLink } from '@/components/text-link';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { FieldGroup } from '@/components/ui/field';
 import AuthLayout from '@/layouts/AuthLayout';
 
 export default function ForgotPassword() {
@@ -12,28 +16,33 @@ export default function ForgotPassword() {
             description="Enter your email to receive a password reset link"
             footer={
                 <>
-                    Or, return to <Link href="/login">log in</Link>
+                    Or, return to <TextLink href="/login">log in</TextLink>
                 </>
             }
         >
             <Head title="Forgot password" />
 
-            {status && <Callout variant="success" heading={status} className="mb-6" />}
+            {status && (
+                <Alert className="mb-6">
+                    <CircleCheckIcon />
+                    <AlertTitle>{status}</AlertTitle>
+                </Alert>
+            )}
 
-            <Form action="/forgot-password" method="post" className="flex flex-col gap-6">
-                <Input
-                    name="email"
-                    type="email"
-                    label="Email address"
-                    placeholder="email@example.com"
-                    autoComplete="email"
-                    autoFocus
-                    required
-                />
+            <Form action="/forgot-password" method="post">
+                <FieldGroup>
+                    <TextField
+                        name="email"
+                        type="email"
+                        label="Email address"
+                        placeholder="email@example.com"
+                        autoComplete="email"
+                        autoFocus
+                        required
+                    />
 
-                <Button type="submit" variant="primary" className="w-full">
-                    Email password reset link
-                </Button>
+                    <SubmitButton>Email password reset link</SubmitButton>
+                </FieldGroup>
             </Form>
         </AuthLayout>
     );

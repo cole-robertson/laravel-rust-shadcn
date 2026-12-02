@@ -1,6 +1,11 @@
-import { Button, Callout, Checkbox, Input, Link } from '@fluxui-dev/react';
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { CircleCheckIcon } from 'lucide-react';
 
+import { PasswordField, SubmitButton, TextField } from '@/components/form-field';
+import { TextLink } from '@/components/text-link';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import AuthLayout from '@/layouts/AuthLayout';
 
 export default function Login() {
@@ -12,45 +17,54 @@ export default function Login() {
             description="Enter your email and password below to log in"
             footer={
                 <>
-                    Don't have an account? <Link href="/register">Sign up</Link>
+                    Don't have an account? <TextLink href="/register">Sign up</TextLink>
                 </>
             }
         >
             <Head title="Log in" />
 
-            {status && <Callout variant="success" heading={status} className="mb-6" />}
+            {status && (
+                <Alert className="mb-6">
+                    <CircleCheckIcon />
+                    <AlertTitle>{status}</AlertTitle>
+                </Alert>
+            )}
 
-            <Form action="/login" method="post" resetOnError={['password']} className="flex flex-col gap-6">
-                <Input
-                    name="email"
-                    type="email"
-                    label="Email address"
-                    placeholder="email@example.com"
-                    autoComplete="email"
-                    autoFocus
-                    required
-                />
+            <Form action="/login" method="post" resetOnError={['password']}>
+                <FieldGroup>
+                    <TextField
+                        name="email"
+                        type="email"
+                        label="Email address"
+                        placeholder="email@example.com"
+                        autoComplete="email"
+                        autoFocus
+                        required
+                    />
 
-                <div className="relative">
-                    <Input
+                    <PasswordField
                         name="password"
-                        type="password"
                         label="Password"
                         placeholder="Password"
                         autoComplete="current-password"
-                        viewable
                         required
+                        aside={
+                            <Link
+                                href="/forgot-password"
+                                className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                            >
+                                Forgot password?
+                            </Link>
+                        }
                     />
-                    <Link href="/forgot-password" variant="subtle" className="absolute end-0 top-0 text-sm">
-                        Forgot password?
-                    </Link>
-                </div>
 
-                <Checkbox name="remember" label="Remember me" />
+                    <Field orientation="horizontal">
+                        <Checkbox id="remember" name="remember" />
+                        <FieldLabel htmlFor="remember">Remember me</FieldLabel>
+                    </Field>
 
-                <Button type="submit" variant="primary" className="w-full">
-                    Log in
-                </Button>
+                    <SubmitButton>Log in</SubmitButton>
+                </FieldGroup>
             </Form>
         </AuthLayout>
     );

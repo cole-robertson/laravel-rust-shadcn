@@ -1,6 +1,6 @@
 # Laravel for Rust Application
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend built with Flux for React components. It ships registration, login, logout, and password reset.
+This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend built with shadcn/ui components (Radix). It ships registration, login, logout, and password reset.
 
 ## Project Layout
 
@@ -14,7 +14,8 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `src/events/` & `src/listeners/` — Application events and listeners.
 - `database/migrations/` — SQL migrations.
 - `resources/js/pages/` — Inertia React page components (`auth/` holds the login, registration, and password reset pages).
-- `resources/js/layouts/` — `AppLayout` (Flux sidebar with inset main) and `AuthLayout`.
+- `resources/js/layouts/` — `AppLayout` (shadcn sidebar with inset main) and `AuthLayout`.
+- `resources/js/components/` — `ui/` holds the shadcn/ui components (add more with `npx shadcn@latest add <name>`); `form-field.tsx` holds the Inertia form fields.
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
 ## Commands
@@ -42,3 +43,5 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, resource handlers, models, validation, queues, and Rust idioms.
 - `testing-laravel-rust-apps` — Writing feature tests, faking subsystems, and testing jobs, listeners, and scheduled tasks directly.
 - `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
+
+For shadcn/ui components, also follow the official `shadcn` skill if it's installed (`npx skills@latest add shadcn-ui/ui --skill shadcn`).

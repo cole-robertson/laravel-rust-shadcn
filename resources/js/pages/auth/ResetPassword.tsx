@@ -1,6 +1,7 @@
-import { Button, Input } from '@fluxui-dev/react';
 import { Form, Head } from '@inertiajs/react';
 
+import { PasswordField, SubmitButton, TextField } from '@/components/form-field';
+import { FieldGroup } from '@/components/ui/field';
 import AuthLayout from '@/layouts/AuthLayout';
 
 interface Props {
@@ -18,42 +19,37 @@ export default function ResetPassword({ token, email }: Props) {
                 method="post"
                 transform={(data) => ({ ...data, token, email })}
                 resetOnError={['password', 'password_confirmation']}
-                className="flex flex-col gap-6"
             >
-                <Input
-                    name="email"
-                    type="email"
-                    label="Email address"
-                    defaultValue={email}
-                    autoComplete="username"
-                    readOnly
-                    variant="filled"
-                />
+                <FieldGroup>
+                    <TextField
+                        name="email"
+                        type="email"
+                        label="Email address"
+                        defaultValue={email}
+                        autoComplete="username"
+                        readOnly
+                        className="bg-muted"
+                    />
 
-                <Input
-                    name="password"
-                    type="password"
-                    label="Password"
-                    placeholder="Password"
-                    autoComplete="new-password"
-                    autoFocus
-                    viewable
-                    required
-                />
+                    <PasswordField
+                        name="password"
+                        label="Password"
+                        placeholder="Password"
+                        autoComplete="new-password"
+                        autoFocus
+                        required
+                    />
 
-                <Input
-                    name="password_confirmation"
-                    type="password"
-                    label="Confirm password"
-                    placeholder="Confirm password"
-                    autoComplete="new-password"
-                    viewable
-                    required
-                />
+                    <PasswordField
+                        name="password_confirmation"
+                        label="Confirm password"
+                        placeholder="Confirm password"
+                        autoComplete="new-password"
+                        required
+                    />
 
-                <Button type="submit" variant="primary" className="w-full">
-                    Reset password
-                </Button>
+                    <SubmitButton>Reset password</SubmitButton>
+                </FieldGroup>
             </Form>
         </AuthLayout>
     );

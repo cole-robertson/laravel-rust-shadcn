@@ -1,7 +1,9 @@
-import { Button, Card, Heading, Separator, Text } from '@fluxui-dev/react';
-import { ArrowUpRightIcon } from '@fluxui-dev/react/icons';
 import { Head, usePage } from '@inertiajs/react';
+import { ArrowUpRightIcon } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import AppLayout from '@/layouts/AppLayout';
 
 const resources = [
@@ -11,9 +13,9 @@ const resources = [
         href: 'https://laravel.com/rust/docs',
     },
     {
-        title: 'Flux components',
-        description: 'Build your interface with buttons, forms, tables, modals, and more from Flux for React.',
-        href: 'https://fluxui.dev/react/docs/installation',
+        title: 'shadcn/ui components',
+        description: 'Build your interface with buttons, forms, tables, dialogs, and more from shadcn/ui.',
+        href: 'https://ui.shadcn.com/docs/components',
     },
     {
         title: 'Laravel Cloud',
@@ -29,23 +31,28 @@ export default function Dashboard() {
         <AppLayout>
             <Head title="Dashboard" />
 
-            <Heading size="xl" level={1}>
-                Welcome back, {user!.name}
-            </Heading>
-            <Text className="mt-2 mb-6 text-base">You're logged in. Here are a few places to go next.</Text>
+            <h1 className="text-xl font-medium">Welcome back, {user!.name}</h1>
+            <p className="mt-2 mb-6 text-muted-foreground">You're logged in. Here are a few places to go next.</p>
 
-            <Separator variant="subtle" />
+            <Separator />
 
             <div className="mt-6 grid gap-4 md:grid-cols-3">
                 {resources.map((resource) => (
-                    <Card key={resource.title} className="flex flex-col">
-                        <Heading>{resource.title}</Heading>
-                        <Text className="mt-2 mb-4 grow">{resource.description}</Text>
-                        <div>
-                            <Button size="sm" href={resource.href} target="_blank" iconTrailing={ArrowUpRightIcon}>
-                                Open
+                    <Card key={resource.title}>
+                        <CardHeader>
+                            <CardTitle>
+                                <h2>{resource.title}</h2>
+                            </CardTitle>
+                            <CardDescription>{resource.description}</CardDescription>
+                        </CardHeader>
+                        <CardFooter className="mt-auto">
+                            <Button variant="outline" size="sm" asChild>
+                                <a href={resource.href} target="_blank" rel="noreferrer">
+                                    Open
+                                    <ArrowUpRightIcon data-icon="inline-end" />
+                                </a>
                             </Button>
-                        </div>
+                        </CardFooter>
                     </Card>
                 ))}
             </div>

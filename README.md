@@ -1,25 +1,37 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Rust + React + shadcn/ui starter kit
 
-## About Laravel
+Based on Laravel's official [laravel-rust-flux-react](https://github.com/laravel/laravel-rust-flux-react) starter kit, built for [shadcn/ui](https://ui.shadcn.com) instead of Flux. Unofficial: not made or endorsed by Laravel. There's also a [UI SDK version](https://github.com/cole-robertson/laravel-rust-ui-sdk).
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+A minimal Laravel for Rust application with registration, login, logout, and password reset, built with Inertia, React, and shadcn/ui (Radix primitives, `radix-nova` style, lucide icons). The dashboard uses shadcn's sidebar, which collapses to icons on desktop and slides out as a sheet on phones.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/rust/docs/inertia).
+## What's in this kit
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The Rust backend is the official kit's, unchanged. The frontend is built on shadcn/ui:
 
-## About This Starter Kit
+- **Components:** `resources/js/components/ui/` holds 17 shadcn/ui components added with the shadcn CLI (`components.json` is included), so `npx shadcn@latest add <name>` works for more. They're your source to edit.
+- **Forms:** `resources/js/components/form-field.tsx` has `TextField`, `PasswordField` and `SubmitButton` for Inertia `<Form>`s. Fields show the server's validation error for their `name` and set `aria-invalid`; the submit button shows a spinner while the form processes.
+- **Accessibility:** the active sidebar link sets `aria-current="page"`, the sidebar sits in a navigation landmark, muted colours pass WCAG AA contrast, and the user menu doesn't hide the page from screen readers. axe (WCAG 2.1 AA) reports no violations on login, the dashboard or the open user menu.
+- **Bundle size** (gzipped, first load): login 134 KB of JS, the dashboard 162 KB. CSS is 15 KB.
+- **Look:** shadcn's neutral theme with the system font stack.
 
-This starter kit is a minimal Laravel for Rust application with registration, login, logout, and password reset, built with Inertia, React, and [Flux for React](https://fluxui.dev/react/docs/installation). The dashboard uses Flux's sidebar layout with an inset main panel.
+## Agent skills
+
+The kit is set up for coding agents. `AGENTS.md` (and `CLAUDE.md`, which includes it) points them at these skills:
+
+- **Laravel for Rust**, shipped in `.agents/skills/` from [the official kit](https://github.com/laravel/laravel-rust-flux-react/tree/main/.agents/skills):
+  - [`writing-laravel-rust-apps`](.agents/skills/writing-laravel-rust-apps/SKILL.md): finds the installed framework's Markdown docs, handlers, models, validation and queues.
+  - [`testing-laravel-rust-apps`](.agents/skills/testing-laravel-rust-apps/SKILL.md): feature tests, fakes and direct tests.
+  - [`inertia-frontend`](.agents/skills/inertia-frontend/SKILL.md): Inertia v3, React and TypeScript pages. Adapted here for shadcn/ui.
+- **shadcn/ui**: the official [`shadcn` skill](https://github.com/shadcn-ui/ui/tree/main/skills/shadcn) teaches agents the CLI, composition rules, forms and theming. Install it with:
+
+  ```shell
+  npx skills@latest add shadcn-ui/ui --skill shadcn
+  ```
+
+**Verified** with Rust 1.99.1 and Postgres 18:
+- `cargo test`, `cargo fmt --check` and `cargo clippy -D warnings` pass.
+- `tsc`, `vp check` and `vp build` pass.
+- A Playwright run (register, log out, log in with a wrong then right password, reset a password, the phone sidebar and user menu, axe) passes. The Playwright specs aren't included in this repo.
 
 ## Getting Started
 
@@ -49,18 +61,10 @@ laravel dev
 
 The application uses PostgreSQL by default. Before migrating, point `DATABASE_URL` in your `.env` file at an existing database.
 
-## Learning Laravel
+## Learning Laravel for Rust
 
 Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT. See `LICENSE.md`; the original copyright is Laravel Holdings Inc. shadcn/ui components are MIT-licensed.

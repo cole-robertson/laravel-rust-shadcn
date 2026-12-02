@@ -1,6 +1,8 @@
-import { Button, Input, Link } from '@fluxui-dev/react';
 import { Form, Head } from '@inertiajs/react';
 
+import { PasswordField, SubmitButton, TextField } from '@/components/form-field';
+import { TextLink } from '@/components/text-link';
+import { FieldGroup } from '@/components/ui/field';
 import AuthLayout from '@/layouts/AuthLayout';
 
 export default function Register() {
@@ -10,52 +12,50 @@ export default function Register() {
             description="Enter your details below to create your account"
             footer={
                 <>
-                    Already have an account? <Link href="/login">Log in</Link>
+                    Already have an account? <TextLink href="/login">Log in</TextLink>
                 </>
             }
         >
             <Head title="Register" />
 
-            <Form
-                action="/register"
-                method="post"
-                resetOnError={['password', 'password_confirmation']}
-                className="flex flex-col gap-6"
-            >
-                <Input name="name" label="Name" placeholder="Full name" autoComplete="name" autoFocus required />
+            <Form action="/register" method="post" resetOnError={['password', 'password_confirmation']}>
+                <FieldGroup>
+                    <TextField
+                        name="name"
+                        label="Name"
+                        placeholder="Full name"
+                        autoComplete="name"
+                        autoFocus
+                        required
+                    />
 
-                <Input
-                    name="email"
-                    type="email"
-                    label="Email address"
-                    placeholder="email@example.com"
-                    autoComplete="email"
-                    required
-                />
+                    <TextField
+                        name="email"
+                        type="email"
+                        label="Email address"
+                        placeholder="email@example.com"
+                        autoComplete="email"
+                        required
+                    />
 
-                <Input
-                    name="password"
-                    type="password"
-                    label="Password"
-                    placeholder="Password"
-                    autoComplete="new-password"
-                    viewable
-                    required
-                />
+                    <PasswordField
+                        name="password"
+                        label="Password"
+                        placeholder="Password"
+                        autoComplete="new-password"
+                        required
+                    />
 
-                <Input
-                    name="password_confirmation"
-                    type="password"
-                    label="Confirm password"
-                    placeholder="Confirm password"
-                    autoComplete="new-password"
-                    viewable
-                    required
-                />
+                    <PasswordField
+                        name="password_confirmation"
+                        label="Confirm password"
+                        placeholder="Confirm password"
+                        autoComplete="new-password"
+                        required
+                    />
 
-                <Button type="submit" variant="primary" className="w-full">
-                    Create account
-                </Button>
+                    <SubmitButton>Create account</SubmitButton>
+                </FieldGroup>
             </Form>
         </AuthLayout>
     );
