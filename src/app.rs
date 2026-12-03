@@ -42,6 +42,19 @@ pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuild
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Trust local loopback reverse proxies (Tailscale Serve, Caddy, Nginx) so
+            // `X-Forwarded-Proto: https` preserves HTTPS redirects; plus any `TRUSTED_PROXIES`.
+            let mut proxies: Vec<String> = vec!["127.0.0.1/32".into(), "::1/128".into()];
+            if let Ok(extra) = std::env::var("TRUSTED_PROXIES") {
+                proxies.extend(
+                    extra
+                        .split(',')
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(str::to_owned),
+                );
+            }
+            let _ = middleware.try_trust_proxies(proxies);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);
