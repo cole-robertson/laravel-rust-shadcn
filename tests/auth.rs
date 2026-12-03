@@ -41,6 +41,7 @@ async fn new_users_can_register(app: Application) {
         "users",
         json!({ "name": "Taylor Otwell", "email": "taylor@laravel.com" }),
     )
+    .connection("central")
     .await;
 }
 

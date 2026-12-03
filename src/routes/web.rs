@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::auth::{password_reset_links, password_resets, registrations, sessions};
-use crate::http::handlers::{dashboard, welcome};
+use crate::http::handlers::{dashboard, organizations, projects, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -23,6 +23,11 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
+        route.post("/organizations/switch", organizations::switch);
+        route.post("/organizations", organizations::store);
+        route.post("/projects", projects::store);
+        route.post("/projects/{project}/toggle", projects::toggle);
+        route.delete("/projects/{project}", projects::destroy);
         route.post("/logout", sessions::destroy);
     });
 

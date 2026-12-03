@@ -6,6 +6,7 @@ use laravel::rate_limit::{self, Limit};
 use laravel::validation::ValidRequest;
 
 use crate::http::handlers::dashboard;
+use crate::http::handlers::organizations::default_org_for;
 use crate::models::User;
 
 #[laravel::input]
@@ -40,6 +41,13 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
     }
 
     rate_limit::clear(&key).await?;
+
+    if let Some(user) = auth.user().await?
+        && let Some(org) = default_org_for(&user).await?
+        && let Ok(session) = login.request().session()
+    {
+        let _ = session.put("active_org", &org.slug);
+    }
 
     Ok(Redirect::intended(dashboard::show, ()))
 }

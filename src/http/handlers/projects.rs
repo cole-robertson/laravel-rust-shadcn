@@ -1,0 +1,91 @@
+use laravel::auth::Auth;
+use laravel::model::create;
+use laravel::prelude::*;
+use laravel_tenanted::Tenant;
+
+use crate::http::handlers::dashboard;
+use crate::http::handlers::organizations::authorize_org;
+use crate::models::{Project, User};
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct CreateProject {
+    #[validate(required, max_length(120))]
+    pub name: String,
+    #[serde(default = "default_status")]
+    pub status: String,
+}
+
+fn default_status() -> String {
+    "active".to_owned()
+}
+
+pub async fn store(
+    auth: Auth<User>,
+    tenant: Tenant,
+    Valid(input): Valid<CreateProject>,
+) -> laravel::Result<Redirect> {
+    let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
+    authorize_org(&user, tenant.as_str()).await?;
+
+    let status = match input.status.as_str() {
+        "active" | "paused" | "shipped" => input.status.as_str(),
+        _ => "active",
+    };
+
+    // Completely vanilla laravel-rust create! — automatically writes to `tenant_{slug}`!
+    create!(Project {
+        name: input.name.trim(),
+        status,
+        owner_email: user.email.as_str(),
+    })
+    .await?;
+
+    // Tenant-scoped cache automatically clears `tenant:{slug}:project_count` only.
+    let _ = laravel::cache::forget("project_count").await;
+
+    Ok(redirect!(dashboard::show).with("status", format!("Created project \"{}\"", input.name.trim())))
+}
+
+/// Route Model Binding (`project: Project`) queries ONLY the active tenant's SQLite DB.
+/// Requesting a project ID that belongs to another org automatically returns 404 Not Found!
+pub async fn toggle(
+    auth: Auth<User>,
+    tenant: Tenant,
+    project: Project,
+) -> laravel::Result<Redirect> {
+    let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
+    authorize_org(&user, tenant.as_str()).await?;
+
+    let next_status = match project.status.as_str() {
+        "active" => "shipped",
+        "shipped" => "paused",
+        _ => "active",
+    };
+
+    Project::query()
+        .filter(Project::id.eq(project.id))
+        .update()
+        .status(next_status)
+        .await?;
+
+    Ok(redirect!(dashboard::show))
+}
+
+pub async fn destroy(
+    auth: Auth<User>,
+    tenant: Tenant,
+    project: Project,
+) -> laravel::Result<Redirect> {
+    let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
+    authorize_org(&user, tenant.as_str()).await?;
+
+    Project::query()
+        .filter(Project::id.eq(project.id))
+        .delete()
+        .await?;
+
+    let _ = laravel::cache::forget("project_count").await;
+
+    Ok(redirect!(dashboard::show).with("status", format!("Deleted project \"{}\"", project.name)))
+}

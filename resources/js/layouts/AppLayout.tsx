@@ -1,13 +1,25 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { BookOpenIcon, ChevronsUpDownIcon, CodeXmlIcon, HouseIcon, LogOutIcon } from 'lucide-react';
+import {
+    BookOpenIcon,
+    ChevronsUpDownIcon,
+    CodeXmlIcon,
+    DatabaseIcon,
+    HouseIcon,
+    LogOutIcon,
+    ShieldCheckIcon,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { OrgSwitcher } from '@/components/org-switcher';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuGroup,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -22,21 +34,27 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarProvider,
+    SidebarSeparator,
     SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
 import type { User } from '@/types/inertia';
 
 const mainNav = [{ title: 'Dashboard', href: '/dashboard', icon: HouseIcon }];
 
 const footerNav = [
-    { title: 'Repository', href: 'https://github.com/cole-robertson/laravel-rust-shadcn', icon: CodeXmlIcon },
-    { title: 'Documentation', href: 'https://laravel.com/rust/docs', icon: BookOpenIcon },
+    { title: 'laravel-tenanted', href: 'https://github.com/cole-robertson/laravel-tenanted', icon: CodeXmlIcon },
+    { title: 'Documentation', href: 'https://docs.rs/laravel-tenanted', icon: BookOpenIcon },
 ];
 
-export default function AppLayout({ children }: { children: ReactNode }) {
-    const { name, auth } = usePage().props;
+export default function AppLayout({
+    children,
+    onCreateOrg,
+}: {
+    children: ReactNode;
+    onCreateOrg?: () => void;
+}) {
+    const { name, auth, tenancy } = usePage().props;
     const { url } = usePage();
     const user = auth.user!;
 
@@ -50,7 +68,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
                                     {name.charAt(0)}
                                 </span>
-                                <span className="truncate font-medium">{name}</span>
+                                <div className="grid flex-1 text-left text-sm leading-tight">
+                                    <span className="truncate font-medium">{name}</span>
+                                    <span className="truncate text-xs text-muted-foreground">Tenanted Starter</span>
+                                </div>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>
@@ -102,6 +123,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <SidebarFooter>
                     <SidebarMenu>
                         <SidebarMenuItem>
+                            <OrgSwitcher onCreateOrg={onCreateOrg} />
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                    <SidebarSeparator />
+                    <SidebarMenu>
+                        <SidebarMenuItem>
                             <UserMenu user={user} />
                         </SidebarMenuItem>
                     </SidebarMenu>
@@ -109,11 +136,25 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </Sidebar>
 
             <SidebarInset>
-                <header className="flex h-12 items-center gap-2 px-4">
+                <header className="flex h-12 items-center gap-2 border-b px-4">
                     <SidebarTrigger className="-ml-1" />
+                    {tenancy?.activeOrg && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <DatabaseIcon className="size-3.5" />
+                            <span className="font-mono text-foreground">
+                                tenant_{tenancy.activeOrg.slug}
+                            </span>
+                            {tenancy.isSuperAdminView && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-amber-500/30 dark:text-amber-400">
+                                    <ShieldCheckIcon className="size-3" />
+                                    Super Admin View
+                                </span>
+                            )}
+                        </div>
+                    )}
                     <MobileUserMenu user={user} />
                 </header>
-                <div className="flex flex-1 flex-col px-6 pb-6 lg:px-8">{children}</div>
+                <div className="flex flex-1 flex-col px-6 py-6 lg:px-8">{children}</div>
             </SidebarInset>
         </SidebarProvider>
     );
@@ -136,9 +177,31 @@ function UserAvatar({ user, decorative }: { user: User; decorative?: boolean }) 
     );
 }
 
-function UserMenuContent({ side, align }: { side: 'top' | 'bottom'; align: 'start' | 'end' }) {
+function UserMenuContent({
+    user,
+    side,
+    align,
+}: {
+    user: User;
+    side: 'top' | 'bottom';
+    align: 'start' | 'end';
+}) {
     return (
-        <DropdownMenuContent side={side} align={align} className="min-w-48">
+        <DropdownMenuContent side={side} align={align} className="min-w-52">
+            <DropdownMenuGroup>
+                <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col gap-0.5">
+                        <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                            {user.name}
+                            {user.is_super_admin && (
+                                <ShieldCheckIcon className="size-3.5 text-amber-600 dark:text-amber-400" />
+                            )}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{user.email}</span>
+                    </div>
+                </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
             <DropdownMenuGroup>
                 <DropdownMenuItem onSelect={() => router.post('/logout')}>
                     <LogOutIcon />
@@ -160,7 +223,7 @@ function MobileUserMenu({ user }: { user: User }) {
             >
                 <UserAvatar user={user} decorative />
             </DropdownMenuTrigger>
-            <UserMenuContent side="bottom" align="end" />
+            <UserMenuContent user={user} side="bottom" align="end" />
         </DropdownMenu>
     );
 }
@@ -171,10 +234,20 @@ function UserMenu({ user }: { user: User }) {
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="data-open:bg-sidebar-accent" />}>
                 <UserAvatar user={user} />
-                <span className="truncate font-medium">{user.name}</span>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="flex items-center gap-1.5 truncate font-medium">
+                        <span className="truncate">{user.name}</span>
+                        {user.is_super_admin && (
+                            <ShieldCheckIcon className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                        )}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                        {user.is_super_admin ? 'Super Admin' : user.email}
+                    </span>
+                </div>
                 <ChevronsUpDownIcon className="ml-auto" />
             </DropdownMenuTrigger>
-            <UserMenuContent side="top" align="start" />
+            <UserMenuContent user={user} side="top" align="start" />
         </DropdownMenu>
     );
 }
