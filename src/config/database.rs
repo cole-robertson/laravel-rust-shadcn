@@ -21,6 +21,14 @@ fn database(env: &Env) -> Database {
         let _ = std::fs::create_dir_all(parent);
     }
 
+    if env
+        .get::<String>("DB_CONNECTION")
+        .filter(|value| !value.trim().is_empty())
+        .is_none()
+    {
+        database.default = "central".to_owned();
+    }
+
     database
         .add_connection("central", ConnectionConfig::new(central_url))
         .add_connection(

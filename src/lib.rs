@@ -8,6 +8,17 @@ pub mod models;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
+#[path = "../database/migrations"]
+pub(crate) mod central_migrations {
+    #[path = "0001_01_01_000000_create_users_table.rs"]
+    pub mod users;
+    #[path = "0001_01_01_000001_create_cache_table.rs"]
+    pub mod cache;
+    #[path = "0001_01_01_000002_create_jobs_table.rs"]
+    pub mod jobs;
+    #[path = "0001_01_01_000003_create_organizations_table.rs"]
+    pub mod organizations;
+}
 pub mod testing;
 
 pub use app::{configure, create};

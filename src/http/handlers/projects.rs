@@ -23,10 +23,20 @@ fn default_status() -> String {
 pub async fn store(
     auth: Auth<User>,
     tenant: Tenant,
-    Valid(input): Valid<CreateProject>,
+    input: laravel::validation::ValidRequest<CreateProject>,
 ) -> laravel::Result<Redirect> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
     authorize_org(&user, tenant.as_str()).await?;
+
+    let rate_key = format!("project-create:{}", input.request().ip());
+    laravel::rate_limit::attempt(&rate_key, laravel::rate_limit::Limit::per_minute(30)).await??;
+
+    if Project::query().count().await? >= 50 {
+        return Ok(redirect!(dashboard::show).with(
+            "status",
+            "Demo limit reached (50 projects max per organization in this ephemeral sandbox).",
+        ));
+    }
 
     let status = match input.status.as_str() {
         "active" | "paused" | "shipped" => input.status.as_str(),

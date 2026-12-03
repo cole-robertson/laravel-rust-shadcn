@@ -140,9 +140,24 @@ pub async fn switch(
 pub async fn store(
     auth: Auth<User>,
     session: Session,
-    Valid(input): Valid<CreateOrganization>,
+    input: laravel::validation::ValidRequest<CreateOrganization>,
 ) -> laravel::Result<Redirect> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
+
+    let rate_key = format!("org-create:{}", input.request().ip());
+    laravel::rate_limit::attempt(&rate_key, laravel::rate_limit::Limit::per_minute(10)).await??;
+
+    let max_orgs: u64 = std::env::var("DEMO_MAX_ORGS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(25);
+    if Organization::query().count().await? >= max_orgs {
+        return Ok(redirect!(dashboard::show).with(
+            "status",
+            format!("Demo limit reached ({max_orgs} organizations max in this ephemeral sandbox)."),
+        ));
+    }
+
     let slug = laravel_tenanted::sanitize_tenant_id(&input.slug)?;
 
     if Organization::query()
