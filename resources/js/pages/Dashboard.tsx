@@ -46,11 +46,13 @@ export default function Dashboard() {
                             <CardDescription>{resource.description}</CardDescription>
                         </CardHeader>
                         <CardFooter className="mt-auto">
-                            <Button variant="outline" size="sm" asChild>
-                                <a href={resource.href} target="_blank" rel="noreferrer">
-                                    Open
-                                    <ArrowUpRightIcon data-icon="inline-end" />
-                                </a>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                render={<a href={resource.href} target="_blank" rel="noreferrer" />}
+                            >
+                                Open
+                                <ArrowUpRightIcon data-icon="inline-end" />
                             </Button>
                         </CardFooter>
                     </Card>

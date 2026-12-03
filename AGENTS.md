@@ -1,6 +1,6 @@
 # Laravel for Rust Application
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend built with shadcn/ui components (Radix). It ships registration, login, logout, and password reset.
+This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend built with shadcn/ui components on the UI SDK base (`@ui-sdk/react` primitives, not Radix). It ships registration, login, logout, and password reset.
 
 ## Project Layout
 
@@ -44,4 +44,8 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `testing-laravel-rust-apps` — Writing feature tests, faking subsystems, and testing jobs, listeners, and scheduled tasks directly.
 - `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
 
-For shadcn/ui components, also follow the official `shadcn` skill if it's installed (`npx skills@latest add shadcn-ui/ui --skill shadcn`).
+For the frontend, also follow these official skills if they're installed:
+
+- `shadcn` (`npx skills@latest add shadcn-ui/ui --skill shadcn`) — adding, composing and theming shadcn/ui components.
+- `ui-sdk` (`npx skills@latest add vercel-labs/ui --skill ui-sdk`) — the UI SDK primitives under them. Without it, read `node_modules/@ui-sdk/react/docs/llms.txt`, which matches the installed version.
+- `vercel-react-best-practices` (`npx skills@latest add vercel-labs/agent-skills --skill vercel-react-best-practices`) — React performance patterns.

@@ -24,16 +24,16 @@ export default function Welcome({ laravelVersion }: Props) {
 
             <header className="flex w-full justify-end gap-2">
                 {auth.user ? (
-                    <Button size="sm" variant="outline" asChild>
-                        <Link href="/dashboard">Dashboard</Link>
+                    <Button size="sm" variant="outline" render={<Link href="/dashboard" />}>
+                        Dashboard
                     </Button>
                 ) : (
                     <>
-                        <Button size="sm" variant="ghost" asChild>
-                            <Link href="/login">Log in</Link>
+                        <Button size="sm" variant="ghost" render={<Link href="/login" />}>
+                            Log in
                         </Button>
-                        <Button size="sm" asChild>
-                            <Link href="/register">Register</Link>
+                        <Button size="sm" render={<Link href="/register" />}>
+                            Register
                         </Button>
                     </>
                 )}
