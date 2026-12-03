@@ -31,7 +31,7 @@ import type { User } from '@/types/inertia';
 const mainNav = [{ title: 'Dashboard', href: '/dashboard', icon: HouseIcon }];
 
 const footerNav = [
-    { title: 'Repository', href: 'https://github.com/cole-robertson/laravel-rust-shadcn-react', icon: CodeXmlIcon },
+    { title: 'Repository', href: 'https://github.com/cole-robertson/laravel-rust-shadcn', icon: CodeXmlIcon },
     { title: 'Documentation', href: 'https://laravel.com/rust/docs', icon: BookOpenIcon },
 ];
 
