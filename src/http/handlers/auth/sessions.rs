@@ -42,17 +42,21 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 
     rate_limit::clear(&key).await?;
 
-    if let Some(user) = auth.user().await?
-        && let Some(org) = default_org_for(&user).await?
-        && let Ok(session) = login.request().session()
-    {
-        session.put("active_org", &org.slug);
+    if let Ok(session) = login.request().session() {
+        if let Some(user) = auth.user().await?
+            && let Some(org) = default_org_for(&user).await?
+        {
+            session.put("active_org", &org.slug);
+        } else {
+            session.forget("active_org");
+        }
     }
 
     Ok(Redirect::intended(dashboard::show, ()))
 }
 
-pub async fn destroy(auth: Auth<User>) -> laravel::Result<Redirect> {
+pub async fn destroy(auth: Auth<User>, session: laravel::session::Session) -> laravel::Result<Redirect> {
+    session.forget("active_org");
     auth.logout().await?;
 
     Ok(Redirect::to("/"))

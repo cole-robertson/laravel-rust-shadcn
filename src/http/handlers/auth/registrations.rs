@@ -26,8 +26,11 @@ pub async fn create() -> Page {
 pub async fn store(
     auth: Auth<User>,
     session: Session,
-    Valid(form): Valid<Registration>,
+    form: laravel::validation::ValidRequest<Registration>,
 ) -> laravel::Result<Redirect> {
+    let rate_key = format!("register:{}", form.request().ip());
+    laravel::rate_limit::attempt(&rate_key, laravel::rate_limit::Limit::per_minute(5)).await??;
+
     let user = create!(User {
         name: &form.name,
         email: &form.email,
@@ -36,26 +39,45 @@ pub async fn store(
     })
     .await?;
 
-    // Auto-provision an isolated personal workspace database for the new user.
-    let slug = format!("workspace-{}", user.id);
-    laravel_tenanted::create(&slug).await?;
-
-    let org = create!(Organization {
-        slug: slug.as_str(),
-        name: format!("{}'s Workspace", user.name),
-        plan: "starter",
-    })
-    .await?;
-
-    create!(OrganizationMembership {
-        user_id: user.id,
-        organization_id: org.id,
-        role: "owner",
-    })
-    .await?;
-
     auth.login(&user).await?;
-    session.put("active_org", &org.slug);
+
+    // Respect demo workspace cap so public signups cannot exhaust disk/object storage.
+    let max_orgs: u64 = std::env::var("DEMO_MAX_ORGS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(25);
+    if Organization::query().count().await? < max_orgs {
+        // Collision-safe personal workspace slug (in case someone manually claimed `workspace-{id}`).
+        let mut slug = format!("workspace-{}", user.id);
+        let mut suffix = 2u32;
+        while Organization::query()
+            .filter(Organization::slug.eq(slug.as_str()))
+            .exists()
+            .await?
+        {
+            slug = format!("workspace-{}-{suffix}", user.id);
+            suffix += 1;
+        }
+        laravel_tenanted::create(&slug).await?;
+
+        let org = create!(Organization {
+            slug: slug.as_str(),
+            name: format!("{}'s Workspace", user.name),
+            plan: "starter",
+        })
+        .await?;
+
+        create!(OrganizationMembership {
+            user_id: user.id,
+            organization_id: org.id,
+            role: "owner",
+        })
+        .await?;
+
+        session.put("active_org", &org.slug);
+    } else {
+        session.forget("active_org");
+    }
 
     Ok(redirect!(dashboard::show))
 }
