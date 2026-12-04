@@ -38,6 +38,7 @@ import {
     SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { Toaster } from '@/components/ui/sonner';
 import type { User } from '@/types/inertia';
 
 const mainNav = [{ title: 'Dashboard', href: '/dashboard', icon: HouseIcon }];
@@ -156,6 +157,7 @@ export default function AppLayout({
                 </header>
                 <div className="flex flex-1 flex-col px-6 py-6 lg:px-8">{children}</div>
             </SidebarInset>
+            <Toaster />
         </SidebarProvider>
     );
 }
@@ -219,7 +221,7 @@ function MobileUserMenu({ user }: { user: User }) {
     return (
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger
-                render={<Button variant="ghost" size="icon-lg" className="ml-auto" aria-label={`${user.name} menu`} />}
+                render={<Button variant="ghost" size="icon" className="ml-auto" aria-label={`${user.name} menu`} />}
             >
                 <UserAvatar user={user} decorative />
             </DropdownMenuTrigger>

@@ -8,6 +8,8 @@ use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::models::User;
 use crate::routes;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 /// Automatically runs central schema migrations and seeds demo orgs/tenants on ephemeral container
 /// boot (e.g. Laravel Cloud cold starts / scale-to-zero wakes) whenever the central database is
 /// empty. Skipped in `APP_ENV=testing` or when `DEMO_AUTO_SEED=false`.
@@ -51,7 +53,7 @@ pub fn configure() -> ApplicationBuilder {
 
 pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuilder {
     Application::configure()
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();

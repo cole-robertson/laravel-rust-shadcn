@@ -46,7 +46,7 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
         && let Some(org) = default_org_for(&user).await?
         && let Ok(session) = login.request().session()
     {
-        let _ = session.put("active_org", &org.slug);
+        session.put("active_org", &org.slug);
     }
 
     Ok(Redirect::intended(dashboard::show, ()))

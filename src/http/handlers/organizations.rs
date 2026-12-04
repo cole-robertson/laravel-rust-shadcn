@@ -93,7 +93,7 @@ pub async fn authorize_org(user: &User, slug: &str) -> laravel::Result<(Organiza
         .first()
         .await?
     else {
-        return Err(laravel::abort(404).into());
+        return Err(laravel::abort(404));
     };
 
     let is_member = OrganizationMembership::query()
@@ -103,7 +103,7 @@ pub async fn authorize_org(user: &User, slug: &str) -> laravel::Result<(Organiza
         .await?;
 
     if !is_member && !user.is_super_admin {
-        return Err(laravel::abort(403).into());
+        return Err(laravel::abort(403));
     }
 
     Ok((org, is_member))
@@ -165,7 +165,7 @@ pub async fn store(
         .exists()
         .await?
     {
-        return Err(laravel::abort(422).into());
+        return Err(laravel::abort(422));
     }
 
     let plan = match input.plan.as_str() {

@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Toaster } from '@/components/ui/sonner';
 
 interface Props {
     title: string;
@@ -35,6 +36,7 @@ export default function AuthLayout({ title, description, footer, children }: Pro
 
                 {footer && <p className="text-center text-sm text-muted-foreground">{footer}</p>}
             </main>
+            <Toaster />
         </div>
     );
 }
