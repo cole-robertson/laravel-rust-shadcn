@@ -1,6 +1,12 @@
+use std::sync::OnceLock;
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use laravel::container::Container;
 use laravel::foundation::{Application, ApplicationBuilder, ServiceProvider};
 use laravel::{inertia, model};
+use laravel_rust_litebucket::{
+    WithLiteBucket, s3_discover_tenants, s3_shred_tenant, s3_tenant_exists, tenanted_database_url,
+};
 use laravel_tenanted::WithTenancy;
 
 use crate::central_migrations;
@@ -8,13 +14,59 @@ use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::models::User;
 use crate::routes;
 
-/// Automatically runs central schema migrations and seeds demo orgs/tenants on ephemeral container
-/// boot (e.g. Laravel Cloud cold starts / scale-to-zero wakes) whenever the central database is
-/// empty. Skipped in `APP_ENV=testing` or when `DEMO_AUTO_SEED=false`.
+static BOOT_ID: OnceLock<String> = OnceLock::new();
+
+pub fn boot_id() -> &'static str {
+    BOOT_ID.get_or_init(|| {
+        let host = std::env::var("HOSTNAME")
+            .or_else(|_| std::fs::read_to_string("/etc/hostname").map(|s| s.trim().to_string()))
+            .unwrap_or_else(|_| "pod".to_string());
+        let short_host: String = host
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+            .take(16)
+            .collect();
+        let secs = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        format!("{short_host}-{secs}")
+    })
+}
+
+pub fn litebucket_active() -> bool {
+    std::env::var("LITEBUCKET_VFS")
+        .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
+        .unwrap_or(false)
+}
+
+pub fn bucket_label() -> String {
+    for key in [
+        "LITEBUCKET_BUCKET",
+        "FILESYSTEM_BUCKET",
+        "AWS_BUCKET",
+        "S3_BUCKET",
+    ] {
+        if let Ok(v) = std::env::var(key) {
+            let trimmed = v.trim();
+            if !trimmed.is_empty() {
+                return trimmed.to_string();
+            }
+        }
+    }
+    "litebucket".to_string()
+}
+
+/// Automatically runs central schema migrations and seeds demo orgs/tenants on first boot
+/// whenever the central database is empty. With LiteBucket enabled, existing data in R2/S3
+/// is preserved across container stops, hibernations, and redeploys!
 struct EphemeralDemoBootstrapProvider;
 
 impl ServiceProvider for EphemeralDemoBootstrapProvider {
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
+        // Initialize boot_id eagerly at startup.
+        let _ = boot_id();
+
         if laravel::config().app.env.as_str() == "testing" {
             return Ok(());
         }
@@ -27,7 +79,7 @@ impl ServiceProvider for EphemeralDemoBootstrapProvider {
 
         let connection = laravel::db::connection("central")?;
         if !connection.schema().has_table("users").await? {
-            tracing::info!("fresh ephemeral central SQLite DB — applying central schema on startup");
+            tracing::info!("fresh central SQLite DB — applying central schema on startup");
             let mut tx = connection.begin().await?;
             central_migrations::users::migrate(&mut tx).await?;
             central_migrations::cache::migrate(&mut tx).await?;
@@ -39,6 +91,14 @@ impl ServiceProvider for EphemeralDemoBootstrapProvider {
         if User::query().count().await? == 0 {
             tracing::info!("empty central database detected — seeding demo personas & tenant DBs");
             crate::seeders::database().await?;
+            if litebucket_active() {
+                let _ = tokio::task::spawn_blocking(laravel_rust_litebucket::flush_all_open_dbs).await;
+            }
+        } else if litebucket_active() {
+            tracing::info!(
+                boot_id = boot_id(),
+                "hydrated existing central + tenant SQLite state directly from LiteBucket R2!"
+            );
         }
 
         Ok(())
@@ -50,15 +110,23 @@ pub fn configure() -> ApplicationBuilder {
 }
 
 pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuilder {
+    let use_litebucket_tenants = tenant_url.is_none() && litebucket_active();
+
     Application::configure()
+        .with_litebucket()
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })
-        .with_tenancy_using(|t| {
+        .with_tenancy_using(move |t| {
             if let Some(url) = tenant_url {
                 t.database(url);
+            } else if use_litebucket_tenants {
+                t.database(tenanted_database_url("tenants/{tenant}/main"))
+                    .check_exists(s3_tenant_exists("tenants/{tenant}/main"))
+                    .discover_tenants(s3_discover_tenants("tenants/"))
+                    .on_delete(s3_shred_tenant("tenants/{tenant}/main"));
             }
             t.session("active_org")
                 .central_connection("central")
@@ -84,9 +152,6 @@ pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuild
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
-            // Trust local loopback reverse proxies (Tailscale Serve, Caddy, Nginx) so
-            // `X-Forwarded-Proto: https` preserves HTTPS redirects; plus any `TRUSTED_PROXIES`.
-            // Laravel Cloud's proxy headers are trusted automatically by `laravel-rust`.
             let mut proxies: Vec<String> = vec!["127.0.0.1/32".into(), "::1/128".into()];
             if let Ok(extra) = std::env::var("TRUSTED_PROXIES") {
                 proxies.extend(

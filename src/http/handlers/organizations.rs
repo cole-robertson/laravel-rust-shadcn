@@ -190,13 +190,20 @@ pub async fn store(
     })
     .await?;
 
+    if crate::app::litebucket_active() {
+        let _ = tokio::task::spawn_blocking(laravel_rust_litebucket::flush_all_open_dbs).await;
+    }
+
     session.put("active_org", &org.slug);
+
+    let dest = if crate::app::litebucket_active() {
+        format!("r2://{}/tenants/{}/main", crate::app::bucket_label(), org.slug)
+    } else {
+        format!("storage/tenants/{}/main.sqlite3", org.slug)
+    };
 
     Ok(redirect!(dashboard::show).with(
         "status",
-        format!(
-            "Created {} (provisioned storage/tenants/{}/main.sqlite3)",
-            org.name, org.slug
-        ),
+        format!("Created {} (provisioned {dest})", org.name),
     ))
 }

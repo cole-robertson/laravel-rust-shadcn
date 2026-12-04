@@ -2,10 +2,12 @@ import { Head, router, usePage } from '@inertiajs/react';
 import {
     Building2Icon,
     CircleCheckIcon,
+    CloudIcon,
     DatabaseIcon,
     FolderIcon,
     HardDriveIcon,
     LayersIcon,
+    LockIcon,
     PlusIcon,
     RefreshCwIcon,
     ShieldCheckIcon,
@@ -109,11 +111,19 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                                 {tenancyInfo.orgPlan}
                             </span>
                         )}
+                        {tenancyInfo?.litebucket?.durable && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                                <CloudIcon className="size-3" />
+                                LiteBucket Durable R2
+                            </span>
+                        )}
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        {tenancyInfo
-                            ? 'Every project below is read directly from this organization’s isolated SQLite database via laravel-tenanted.'
-                            : 'Create your first organization to provision an isolated tenant database.'}
+                        {tenancyInfo?.litebucket?.durable
+                            ? 'Every organization below has its own encrypted SQLite database stored directly in Laravel Cloud Object Storage (R2) via LiteBucket — zero Postgres, zero persistent disk, survives container redeploys.'
+                            : tenancyInfo
+                              ? 'Every project below is read directly from this organization’s isolated SQLite database via laravel-tenanted.'
+                              : 'Create your first organization to provision an isolated tenant database.'}
                     </p>
                 </div>
 
@@ -253,13 +263,35 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                         <CardHeader className="pb-2">
                             <CardDescription className="flex items-center gap-1.5">
                                 <HardDriveIcon className="size-3.5" />
-                                Cache &amp; Storage Isolation
+                                {tenancyInfo.litebucket?.durable
+                                    ? 'LiteBucket R2 Durability'
+                                    : 'Cache & Storage Isolation'}
                             </CardDescription>
-                            <CardTitle className="truncate font-mono text-sm">{tenancyInfo.cacheNamespace}</CardTitle>
+                            <CardTitle className="truncate font-mono text-sm">
+                                {tenancyInfo.litebucket?.durable
+                                    ? `txid #${tenancyInfo.litebucket.txid} · ${tenancyInfo.litebucket.commitPages} pages`
+                                    : tenancyInfo.cacheNamespace}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Files prefixed under{' '}
-                            <code className="font-mono text-foreground">{tenancyInfo.storagePrefix}</code>
+                            {tenancyInfo.litebucket?.durable ? (
+                                <span className="inline-flex flex-wrap items-center gap-1.5">
+                                    {tenancyInfo.litebucket.encrypted && (
+                                        <span className="inline-flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400">
+                                            <LockIcon className="size-3" /> AES-256-GCM HKDF
+                                        </span>
+                                    )}
+                                    <span>·</span>
+                                    <span>
+                                        pod <code className="font-mono text-foreground">{tenancyInfo.litebucket.bootId}</code>
+                                    </span>
+                                </span>
+                            ) : (
+                                <>
+                                    Files prefixed under{' '}
+                                    <code className="font-mono text-foreground">{tenancyInfo.storagePrefix}</code>
+                                </>
+                            )}
                         </CardContent>
                     </Card>
                 </div>

@@ -11,10 +11,10 @@ interface Props {
 }
 
 const links = [
+    { label: 'LiteBucket documentation (litebucket.dev)', href: 'https://litebucket.dev' },
     { label: 'laravel-tenanted documentation (tenanted.dev)', href: 'https://tenanted.dev' },
-    { label: 'laravel-tenanted on crates.io', href: 'https://crates.io/crates/laravel-tenanted' },
-    { label: 'laravel-tenanted on GitHub', href: 'https://github.com/cole-robertson/laravel-tenanted' },
-    { label: 'Laravel Rust documentation', href: 'https://laravel.com/rust/docs' },
+    { label: 'laravel-rust-litebucket on crates.io', href: 'https://crates.io/crates/laravel-rust-litebucket' },
+    { label: 'LiteBucket on GitHub', href: 'https://github.com/cole-robertson/litebucket' },
 ];
 
 export default function Welcome({ laravelVersion }: Props) {
@@ -46,12 +46,13 @@ export default function Welcome({ laravelVersion }: Props) {
                     <CardHeader>
                         <img src={laravel} alt="Laravel" className="mb-6 h-8 w-auto self-start dark:invert" />
                         <CardTitle>
-                            <h1 className="text-lg">Laravel Tenanted starter kit</h1>
+                            <h1 className="text-lg">LiteBucket + Laravel Tenanted live demo</h1>
                         </CardTitle>
                         <CardDescription>
-                            Database-per-tenant multi-tenancy with organization switching and Super Admin inspection,
-                            built with <code className="font-mono text-xs text-foreground">laravel-tenanted</code>,
-                            Laravel Rust, and shadcn/ui.
+                            Durable database-per-tenant SQLite stored directly in Laravel Cloud Object Storage (R2) —
+                            zero Postgres, zero sidecar, zero persistent disk. Powered by{' '}
+                            <code className="font-mono text-xs text-foreground">laravel-rust-litebucket</code> and{' '}
+                            <code className="font-mono text-xs text-foreground">laravel-tenanted</code>.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-5">

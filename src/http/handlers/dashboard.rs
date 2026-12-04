@@ -52,6 +52,18 @@ pub async fn show(auth: Auth<User>, session: Session) -> laravel::Result<Page> {
         };
 
     let stats = laravel_tenanted::manager().await?.stats();
+    let durable = crate::app::litebucket_active();
+    let bucket = crate::app::bucket_label();
+    let expected_prefix = format!("tenants/{}/main", org.slug);
+    let lb_stats = laravel_rust_litebucket::all_open_dbs_stats()
+        .into_iter()
+        .find(|s| s.prefix == expected_prefix);
+
+    let db_path = if durable {
+        format!("r2://{bucket}/{expected_prefix}")
+    } else {
+        format!("storage/tenants/{}/main.sqlite3", org.slug)
+    };
 
     Ok(inertia::render(
         "Dashboard",
@@ -62,13 +74,29 @@ pub async fn show(auth: Auth<User>, session: Session) -> laravel::Result<Page> {
                 "orgName": org.name,
                 "orgPlan": org.plan,
                 "connection": connection_name,
-                "dbPath": format!("storage/tenants/{}/main.sqlite3", org.slug),
+                "dbPath": db_path,
                 "cacheNamespace": format!("tenant:{}:*", org.slug),
                 "storagePrefix": format!("tenants/{}/", org.slug),
                 "poolOpen": stats.open_tenants,
                 "poolMax": stats.max_open_tenants,
                 "evictions": stats.total_evictions,
                 "isSuperAdminView": user.is_super_admin && !is_member,
+                "litebucket": if durable {
+                    json!({
+                        "durable": true,
+                        "bucket": bucket,
+                        "bootId": crate::app::boot_id(),
+                        "txid": lb_stats.as_ref().map(|s| s.current_txid).unwrap_or(0),
+                        "commitPages": lb_stats.as_ref().map(|s| s.commit_pages).unwrap_or(0),
+                        "encrypted": std::env::var("LITEBUCKET_ENCRYPTION_KEY")
+                            .map(|v| !v.trim().is_empty())
+                            .unwrap_or(false),
+                        "s3Gets": lb_stats.as_ref().map(|s| s.s3.get_requests).unwrap_or(0),
+                        "s3Puts": lb_stats.as_ref().map(|s| s.s3.put_requests).unwrap_or(0),
+                    })
+                } else {
+                    serde_json::Value::Null
+                },
             }),
         },
     ))

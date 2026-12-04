@@ -35,6 +35,17 @@ export interface Project {
     updated_at: string;
 }
 
+export interface LiteBucketInfo {
+    durable: boolean;
+    bucket: string;
+    bootId: string;
+    txid: number;
+    commitPages: number;
+    encrypted: boolean;
+    s3Gets: number;
+    s3Puts: number;
+}
+
 export interface TenancyInfo {
     orgSlug: string;
     orgName: string;
@@ -47,6 +58,7 @@ export interface TenancyInfo {
     poolMax: number;
     evictions: number;
     isSuperAdminView: boolean;
+    litebucket?: LiteBucketInfo | null;
 }
 
 declare module '@inertiajs/core' {
