@@ -8,12 +8,11 @@ import {
     LayersIcon,
     PlusIcon,
     RefreshCwIcon,
-    ShieldCheckIcon,
     Trash2Icon,
 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -131,27 +130,6 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                 <Alert className="mt-4">
                     <CircleCheckIcon />
                     <AlertTitle>{status}</AlertTitle>
-                </Alert>
-            )}
-
-            {tenancyInfo?.isSuperAdminView && (
-                <Alert className="mt-4 border-amber-500/35 bg-amber-500/8 text-amber-950 dark:text-amber-200">
-                    <ShieldCheckIcon className="text-amber-600 dark:text-amber-400" />
-                    <AlertTitle>Super Admin Inspection Mode</AlertTitle>
-                    <AlertDescription className="text-amber-900/85 dark:text-amber-200/80">
-                        <p>
-                            You are not a direct member of{' '}
-                            <strong className="font-medium text-amber-950 dark:text-amber-100">
-                                {tenancyInfo.orgName}
-                            </strong>{' '}
-                            — you are viewing its isolated tenant database{' '}
-                            <code className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-xs text-amber-950 dark:text-amber-100">
-                                {tenancyInfo.dbPath}
-                            </code>{' '}
-                            with Super Admin privileges. Use the organization switcher in the bottom-left sidebar to
-                            jump between any tenant.
-                        </p>
-                    </AlertDescription>
                 </Alert>
             )}
 
