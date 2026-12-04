@@ -44,7 +44,7 @@ const mainNav = [{ title: 'Dashboard', href: '/dashboard', icon: HouseIcon }];
 
 const footerNav = [
     { title: 'laravel-tenanted', href: 'https://github.com/cole-robertson/laravel-tenanted', icon: CodeXmlIcon },
-    { title: 'Documentation', href: 'https://docs.rs/laravel-tenanted', icon: BookOpenIcon },
+    { title: 'Documentation', href: 'https://tenanted.dev', icon: BookOpenIcon },
 ];
 
 export default function AppLayout({

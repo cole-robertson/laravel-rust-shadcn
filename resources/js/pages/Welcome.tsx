@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRightIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,9 +11,10 @@ interface Props {
 }
 
 const links = [
+    { label: 'laravel-tenanted documentation (tenanted.dev)', href: 'https://tenanted.dev' },
+    { label: 'laravel-tenanted on crates.io', href: 'https://crates.io/crates/laravel-tenanted' },
+    { label: 'laravel-tenanted on GitHub', href: 'https://github.com/cole-robertson/laravel-tenanted' },
     { label: 'Laravel Rust documentation', href: 'https://laravel.com/rust/docs' },
-    { label: 'shadcn/ui documentation', href: 'https://ui.shadcn.com/docs' },
-    { label: 'Laravel Cloud', href: 'https://cloud.laravel.com' },
 ];
 
 export default function Welcome({ laravelVersion }: Props) {
@@ -44,14 +46,20 @@ export default function Welcome({ laravelVersion }: Props) {
                     <CardHeader>
                         <img src={laravel} alt="Laravel" className="mb-6 h-8 w-auto self-start dark:invert" />
                         <CardTitle>
-                            <h1 className="text-lg">Authentication starter kit</h1>
+                            <h1 className="text-lg">Laravel Tenanted starter kit</h1>
                         </CardTitle>
                         <CardDescription>
-                            A simple example of registration, login, and password reset, built with Laravel Rust and
-                            shadcn/ui.
+                            Database-per-tenant multi-tenancy with organization switching and Super Admin inspection,
+                            built with <code className="font-mono text-xs text-foreground">laravel-tenanted</code>,
+                            Laravel Rust, and shadcn/ui.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-5">
+                        <Button render={<Link href={auth.user ? '/dashboard' : '/login'} />}>
+                            {auth.user ? 'Open dashboard' : 'Try the live demo'}
+                            <ArrowRightIcon data-icon="inline-end" />
+                        </Button>
+
                         <ul className="flex flex-col gap-2 text-sm">
                             {links.map((link) => (
                                 <li key={link.href}>
@@ -68,7 +76,9 @@ export default function Welcome({ laravelVersion }: Props) {
                         </ul>
                     </CardContent>
                     <CardFooter>
-                        <p className="text-xs text-muted-foreground">Laravel Rust v{laravelVersion}</p>
+                        <p className="text-xs text-muted-foreground">
+                            Laravel Rust v{laravelVersion} · laravel-tenanted v0.1
+                        </p>
                     </CardFooter>
                 </Card>
             </main>
