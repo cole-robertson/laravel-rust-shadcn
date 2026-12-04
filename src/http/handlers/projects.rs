@@ -57,15 +57,21 @@ pub async fn store(
     Ok(redirect!(dashboard::show).with("status", format!("Created project \"{}\"", input.name.trim())))
 }
 
-/// Route Model Binding (`project: Project`) queries ONLY the active tenant's SQLite DB.
-/// Requesting a project ID that belongs to another org automatically returns 404 Not Found!
+/// Authorize active tenant membership BEFORE loading the project from the active tenant's DB
+/// (eliminating any 404/403 project-existence oracle for revoked members).
 pub async fn toggle(
     auth: Auth<User>,
     tenant: Tenant,
-    project: Project,
+    laravel::axum::extract::Path(project_id): laravel::axum::extract::Path<i64>,
 ) -> laravel::Result<Redirect> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
     authorize_org(&user, tenant.as_str()).await?;
+
+    let project = Project::query()
+        .filter(Project::id.eq(project_id))
+        .first()
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
 
     let next_status = match project.status.as_str() {
         "active" => "shipped",
@@ -85,10 +91,16 @@ pub async fn toggle(
 pub async fn destroy(
     auth: Auth<User>,
     tenant: Tenant,
-    project: Project,
+    laravel::axum::extract::Path(project_id): laravel::axum::extract::Path<i64>,
 ) -> laravel::Result<Redirect> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
     authorize_org(&user, tenant.as_str()).await?;
+
+    let project = Project::query()
+        .filter(Project::id.eq(project_id))
+        .first()
+        .await?
+        .ok_or_else(|| laravel::abort(404))?;
 
     Project::query()
         .filter(Project::id.eq(project.id))
