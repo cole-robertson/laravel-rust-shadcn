@@ -1,19 +1,19 @@
 # Laravel Rust + React + shadcn/ui starter kit
 
-Based on Laravel's official [laravel-rust-flux-react](https://github.com/laravel/laravel-rust-flux-react) starter kit, built for [shadcn/ui](https://ui.shadcn.com) instead of Flux, on shadcn's [UI SDK](https://ui-sdk.dev) base. Unofficial: not made or endorsed by Laravel, shadcn or Vercel.
+Based on shadcn's official [laravel-starter-kits (`rust-react`)](https://github.com/shadcn/laravel-starter-kits/tree/main/rust-react) UI SDK baseline and Laravel's [laravel-rust-flux-react](https://github.com/laravel/laravel-rust-flux-react) auth/dashboard flows, running on **`laravel-rust 0.2`**.
 
-A minimal Laravel for Rust application with registration, login, logout, and password reset, built with Inertia, React, and shadcn/ui on Vercel Labs' UI SDK primitives (`ui-sdk-nova` style, lucide icons). The dashboard uses shadcn's sidebar, which collapses to icons on desktop and slides out as a sheet on phones.
+A full Laravel for Rust starter kit with registration, login, logout, password reset, flash toasts, and a responsive sidebar dashboard, built on Inertia, React, and shadcn's official UI SDK component layer (`npx shadcn add shadcn/laravel-starter-kits/rust-react`).
 
 ## What's in this kit
 
-The Rust backend is the official kit's, unchanged. The frontend is built on shadcn/ui:
-
-- **Components:** `resources/js/components/ui/` holds 17 shadcn/ui components added with the shadcn CLI on the UI SDK base (`npx shadcn@latest init --base ui-sdk`; `components.json` is included), so `npx shadcn@latest add <name>` adds more on the same base. They're your source to edit.
-- **UI SDK base:** the components wrap `@ui-sdk/react` parts instead of Radix. Compose with the `render` prop (`<Button render={<Link href="/dashboard" />}>`), not `asChild`. UI SDK is in beta, so `@ui-sdk/*` is pinned to an exact version.
+- **Official shadcn UI SDK baseline:** `components.json`, `resources/css/app.css` (`@import '@ui-sdk/core/layer.css'`), `hooks/use-flash-toast.ts`, `hooks/use-mobile.tsx`, and all 26 UI SDK components in `resources/js/components/ui/` come directly from [`shadcn/laravel-starter-kits/rust-react`](https://github.com/shadcn/laravel-starter-kits/tree/main/rust-react) (plus `field`, `input-group`, and `textarea` for Inertia auth forms).
+- **UI SDK base:** components wrap `@ui-sdk/react` primitives (`0.1.0-beta.24`) instead of Radix. Compose with the `render` prop (`<Button render={<Link href="/dashboard" />}>`), not `asChild`.
+- **Auth & Sidebar Shell:** full `Login`, `Register`, `ForgotPassword`, `ResetPassword`, `AuthLayout`, `AppLayout`, and `Dashboard` wired to `laravel-rust 0.2` session auth + `<Toaster />` flash toasts.
 - **Forms:** `resources/js/components/form-field.tsx` has `TextField`, `PasswordField` and `SubmitButton` for Inertia `<Form>`s. Fields show the server's validation error for their `name` and set `aria-invalid`; the submit button shows a spinner while the form processes.
-- **Accessibility:** the active sidebar link sets `aria-current="page"`, the sidebar sits in a navigation landmark, muted colours pass WCAG AA contrast, and the user menu doesn't hide the page from screen readers. axe (WCAG 2.1 AA) reports no violations on login, the dashboard or the open user menu.
-- **Bundle size** (gzipped, first load): login 151 KB of JS, the dashboard 190 KB. CSS is 13 KB. The Radix base was 134 KB and 162 KB.
-- **Look:** shadcn's neutral theme with the system font stack.
+- **Branches:**
+  - `main`: clean `laravel-rust 0.2` + `shadcn/laravel-starter-kits/rust-react` + Auth + Dashboard baseline.
+  - `tenancy-org-switcher`: adds database-per-tenant org switcher & super-admin inspection via [`laravel-tenanted 0.2`](https://tenanted.dev).
+  - `litebucket-demo`: adds durable S3/R2 SQLite with per-tenant HKDF encryption via [`laravel-rust-litebucket 0.2`](https://litebucket.dev).
 
 ## Agent skills
 

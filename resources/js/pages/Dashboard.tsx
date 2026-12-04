@@ -377,7 +377,7 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                                             </Button>
                                             <Button
                                                 variant="ghost"
-                                                size="icon-sm"
+                                                size="icon"
                                                 aria-label={`Delete ${project.name}`}
                                                 onClick={() =>
                                                     router.delete(`/projects/${project.id}`, {

@@ -73,14 +73,14 @@ async fn ensure_user(
         return Ok(existing);
     }
 
-    Ok(create!(User {
+    create!(User {
         name,
         email,
         email_verified_at: laravel::now(),
         password,
         is_super_admin,
     })
-    .await?)
+    .await
 }
 
 async fn ensure_org(slug: &str, name: &str, plan: &str) -> laravel::Result<Organization> {
@@ -96,7 +96,7 @@ async fn ensure_org(slug: &str, name: &str, plan: &str) -> laravel::Result<Organ
         return Ok(existing);
     }
 
-    Ok(create!(Organization { slug, name, plan }).await?)
+    create!(Organization { slug, name, plan }).await
 }
 
 async fn ensure_membership(

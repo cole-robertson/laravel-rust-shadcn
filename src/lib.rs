@@ -8,6 +8,7 @@ pub mod models;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
+#[allow(clippy::duplicate_mod)]
 #[path = "../database/migrations"]
 pub(crate) mod central_migrations {
     #[path = "0001_01_01_000000_create_users_table.rs"]

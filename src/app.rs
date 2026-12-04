@@ -14,6 +14,8 @@ use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::models::User;
 use crate::routes;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 static BOOT_ID: OnceLock<String> = OnceLock::new();
 
 pub fn boot_id() -> &'static str {
@@ -114,7 +116,7 @@ pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuild
 
     Application::configure()
         .with_litebucket()
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
