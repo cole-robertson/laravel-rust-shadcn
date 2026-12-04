@@ -153,7 +153,11 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                         </CardTitle>
                         <CardDescription>
                             Calls <code className="font-mono text-xs">laravel_tenanted::create(slug)</code> to create
-                            and migrate a dedicated physical SQLite file on disk, then opens{' '}
+                            and migrate a{' '}
+                            {tenancyInfo?.litebucket?.durable
+                                ? 'dedicated encrypted SQLite database in R2 via LiteBucket'
+                                : 'dedicated physical SQLite file on disk'}
+                            , then opens{' '}
                             <code className="font-mono text-xs">/orgs/{previewSlug || '{slug}'}/dashboard</code>.
                         </CardDescription>
                     </CardHeader>
@@ -185,7 +189,9 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                                     required
                                 />
                                 <p className="font-mono text-[11px] text-muted-foreground">
-                                    storage/tenants/{previewSlug || '{slug}'}/main.sqlite3
+                                    {tenancyInfo?.litebucket?.durable
+                                        ? `r2://${tenancyInfo.litebucket.bucket}/tenants/${previewSlug || '{slug}'}/main`
+                                        : `storage/tenants/${previewSlug || '{slug}'}/main.sqlite3`}
                                 </p>
                             </div>
                             <div className="space-y-1.5">

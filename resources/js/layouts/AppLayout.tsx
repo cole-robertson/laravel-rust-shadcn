@@ -43,8 +43,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { User } from '@/types/inertia';
 
 const footerNav = [
-    { title: 'laravel-tenanted', href: 'https://github.com/cole-robertson/laravel-tenanted', icon: CodeXmlIcon },
-    { title: 'Documentation', href: 'https://tenanted.dev', icon: BookOpenIcon },
+    { title: 'LiteBucket GitHub', href: 'https://github.com/cole-robertson/litebucket', icon: CodeXmlIcon },
+    { title: 'litebucket.dev', href: 'https://litebucket.dev', icon: BookOpenIcon },
+    { title: 'tenanted.dev', href: 'https://tenanted.dev', icon: BookOpenIcon },
 ];
 
 export default function AppLayout({
@@ -72,7 +73,9 @@ export default function AppLayout({
                                 </span>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-medium">{name}</span>
-                                    <span className="truncate text-xs text-muted-foreground">Tenanted Starter</span>
+                                    <span className="truncate text-xs text-muted-foreground">
+                                        LiteBucket + Tenanted
+                                    </span>
                                 </div>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
