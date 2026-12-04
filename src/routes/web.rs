@@ -23,11 +23,12 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
+        route.get("/orgs/{org}/dashboard", dashboard::show_org);
         route.post("/organizations/switch", organizations::switch);
         route.post("/organizations", organizations::store);
-        route.post("/projects", projects::store);
-        route.post("/projects/{project}/toggle", projects::toggle);
-        route.delete("/projects/{project}", projects::destroy);
+        route.post("/orgs/{org}/projects", projects::store);
+        route.post("/orgs/{org}/projects/{project}/toggle", projects::toggle);
+        route.delete("/orgs/{org}/projects/{project}", projects::destroy);
         route.post("/logout", sessions::destroy);
     });
 

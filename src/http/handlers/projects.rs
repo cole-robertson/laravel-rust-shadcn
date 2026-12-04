@@ -3,7 +3,6 @@ use laravel::model::create;
 use laravel::prelude::*;
 use laravel_tenanted::Tenant;
 
-use crate::http::handlers::dashboard;
 use crate::http::handlers::organizations::authorize_org;
 use crate::models::{Project, User};
 
@@ -31,8 +30,10 @@ pub async fn store(
     let rate_key = format!("project-create:{}", input.request().ip());
     laravel::rate_limit::attempt(&rate_key, laravel::rate_limit::Limit::per_minute(30)).await??;
 
+    let org_dashboard = format!("/orgs/{}/dashboard", tenant.as_str());
+
     if Project::query().count().await? >= 50 {
-        return Ok(redirect!(dashboard::show).with(
+        return Ok(Redirect::to(org_dashboard).with(
             "status",
             "Demo limit reached (50 projects max per organization in this ephemeral sandbox).",
         ));
@@ -54,7 +55,7 @@ pub async fn store(
     // Tenant-scoped cache automatically clears `tenant:{slug}:project_count` only.
     let _ = laravel::cache::forget("project_count").await;
 
-    Ok(redirect!(dashboard::show).with("status", format!("Created project \"{}\"", input.name.trim())))
+    Ok(Redirect::to(org_dashboard).with("status", format!("Created project \"{}\"", input.name.trim())))
 }
 
 /// Authorize active tenant membership BEFORE loading the project from the active tenant's DB
@@ -62,7 +63,7 @@ pub async fn store(
 pub async fn toggle(
     auth: Auth<User>,
     tenant: Tenant,
-    laravel::axum::extract::Path(project_id): laravel::axum::extract::Path<i64>,
+    laravel::axum::extract::Path((_org, project_id)): laravel::axum::extract::Path<(String, i64)>,
 ) -> laravel::Result<Redirect> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
     authorize_org(&user, tenant.as_str()).await?;
@@ -85,13 +86,13 @@ pub async fn toggle(
         .status(next_status)
         .await?;
 
-    Ok(redirect!(dashboard::show))
+    Ok(Redirect::to(format!("/orgs/{}/dashboard", tenant.as_str())))
 }
 
 pub async fn destroy(
     auth: Auth<User>,
     tenant: Tenant,
-    laravel::axum::extract::Path(project_id): laravel::axum::extract::Path<i64>,
+    laravel::axum::extract::Path((_org, project_id)): laravel::axum::extract::Path<(String, i64)>,
 ) -> laravel::Result<Redirect> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
     authorize_org(&user, tenant.as_str()).await?;
@@ -109,5 +110,6 @@ pub async fn destroy(
 
     let _ = laravel::cache::forget("project_count").await;
 
-    Ok(redirect!(dashboard::show).with("status", format!("Deleted project \"{}\"", project.name)))
+    Ok(Redirect::to(format!("/orgs/{}/dashboard", tenant.as_str()))
+        .with("status", format!("Deleted project \"{}\"", project.name)))
 }

@@ -62,8 +62,14 @@ pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuild
             if let Some(url) = tenant_url {
                 t.database(url);
             }
-            t.session("active_org")
-                .central_connection("central")
+            t.resolve_tenant(|req| {
+                // Path-based tenant resolution: `/orgs/{slug}/...` (multi-tab safe!).
+                let rest = req.uri().path().strip_prefix("/orgs/")?;
+                let slug = rest.split('/').next()?;
+                (!slug.is_empty()).then(|| slug.to_owned())
+            })
+            .on_web_middleware()
+            .central_connection("central")
                 .auto_create(false)
                 .allow_untenanted_cache()
                 .cleanup_storage_disk("local")

@@ -1,56 +1,56 @@
 use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
+use laravel::prelude::*;
 use laravel::session::Session;
+use laravel_tenanted::Tenant;
 use serde_json::json;
 
 use crate::http::handlers::organizations::{authorize_org, default_org_for};
 use crate::models::{Project, User};
 
+/// Entry route (`/dashboard`): redirects to the user's active or default organization URL
+/// (`/orgs/{slug}/dashboard`), or renders the empty onboarding dashboard if the user has no orgs.
 #[laravel::auth::page(home)]
-pub async fn show(auth: Auth<User>, session: Session) -> laravel::Result<Page> {
+pub async fn show(auth: Auth<User>, session: Session) -> laravel::Result<Response> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
 
-    let active_slug = match laravel_tenanted::current() {
-        Some(slug) => Some(slug),
-        None => {
-            if let Some(default_org) = default_org_for(&user).await? {
-                session.put("active_org", &default_org.slug);
-                Some(default_org.slug)
-            } else {
-                None
-            }
-        }
-    };
+    if let Some(saved) = session.get::<String>("active_org")
+        && let Ok((org, _)) = authorize_org(&user, &saved).await
+    {
+        return Ok(Redirect::to(format!("/orgs/{}/dashboard", org.slug)).into_response());
+    }
 
-    let Some(slug) = active_slug else {
-        return Ok(inertia::render(
-            "Dashboard",
-            props! {
-                projects => Vec::<Project>::new(),
-                tenancyInfo => serde_json::Value::Null,
-            },
-        ));
-    };
+    if let Some(default_org) = default_org_for(&user).await? {
+        session.put("active_org", &default_org.slug);
+        return Ok(Redirect::to(format!("/orgs/{}/dashboard", default_org.slug)).into_response());
+    }
 
-    let (org, is_member) = authorize_org(&user, &slug).await?;
+    Ok(inertia::render(
+        "Dashboard",
+        props! {
+            projects => Vec::<Project>::new(),
+            tenancyInfo => serde_json::Value::Null,
+        },
+    )
+    .into_response())
+}
 
-    // If `ResolveTenantMiddleware` already entered this tenant, run directly; otherwise enter it
-    // cleanly for this request (e.g. first visit right after login/registration).
-    let (projects, connection_name) =
-        if laravel_tenanted::current().as_deref() == Some(org.slug.as_str()) {
-            let projects = Project::query().order_by(Project::id.desc()).get().await?;
-            let conn =
-                laravel_tenanted::connection_name().unwrap_or_else(|| format!("tenant_{}", org.slug));
-            (projects, conn)
-        } else {
-            laravel_tenanted::using_tenant(&org.slug, async {
-                let projects = Project::query().order_by(Project::id.desc()).get().await?;
-                let conn = laravel_tenanted::connection_name().unwrap_or_default();
-                Ok::<_, laravel::Error>((projects, conn))
-            })
-            .await?
-        };
+/// Organization-scoped dashboard (`/orgs/{org}/dashboard`): tenant database is resolved directly
+/// from the URL path by `ResolveTenantMiddleware` so multiple tabs stay independently isolated!
+pub async fn show_org(
+    auth: Auth<User>,
+    session: Session,
+    tenant: Tenant,
+) -> laravel::Result<Page> {
+    let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
+    let (org, is_member) = authorize_org(&user, tenant.as_str()).await?;
 
+    // Remember as default for future `/dashboard` visits (never overrides another tab's URL!).
+    session.put("active_org", &org.slug);
+
+    let projects = Project::query().order_by(Project::id.desc()).get().await?;
+    let connection_name =
+        laravel_tenanted::connection_name().unwrap_or_else(|| format!("tenant_{}", org.slug));
     let stats = laravel_tenanted::manager().await?.stats();
 
     Ok(inertia::render(

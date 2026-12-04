@@ -134,7 +134,7 @@ pub async fn switch(
         format!("Inspecting {} as Super Admin", org.name)
     };
 
-    Ok(redirect!(dashboard::show).with("status", message))
+    Ok(Redirect::to(format!("/orgs/{}/dashboard", org.slug)).with("status", message))
 }
 
 pub async fn store(
@@ -192,7 +192,7 @@ pub async fn store(
 
     session.put("active_org", &org.slug);
 
-    Ok(redirect!(dashboard::show).with(
+    Ok(Redirect::to(format!("/orgs/{}/dashboard", org.slug)).with(
         "status",
         format!(
             "Created {} (provisioned storage/tenants/{}/main.sqlite3)",
