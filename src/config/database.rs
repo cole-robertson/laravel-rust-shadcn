@@ -18,16 +18,17 @@ fn database(env: &Env) -> Database {
         .filter(|value| !value.trim().is_empty())
         .unwrap_or_else(|| {
             if env_litebucket_enabled(env) {
-                "sqlite://file:central/main?vfs=litebucket&prefix=central/main&sync=strict&write_lease=1&refresh_ms=500&disk_cache_mb=32&compact_every=32&retain_txids=32".to_owned()
+                laravel_rust_litebucket::database_url_strict("central/main")
             } else {
                 "sqlite://storage/database/central.sqlite3?mode=rwc".to_owned()
             }
         });
 
-    if let Some(path) = central_url
-        .strip_prefix("sqlite://")
-        .filter(|rest| !rest.starts_with("file:"))
-        .and_then(|rest| rest.split('?').next())
+    if !central_url.contains("vfs=litebucket")
+        && let Some(path) = central_url
+            .strip_prefix("sqlite://")
+            .filter(|rest| !rest.starts_with("file:"))
+            .and_then(|rest| rest.split('?').next())
         && let Some(parent) = Path::new(path).parent()
         && !parent.as_os_str().is_empty()
     {
