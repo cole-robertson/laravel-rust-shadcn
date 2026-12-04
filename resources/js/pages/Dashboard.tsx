@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import AppLayout from '@/layouts/AppLayout';
 import type { Project, TenancyInfo } from '@/types/inertia';
@@ -189,18 +190,21 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                             <div className="space-y-1.5">
                                 <Label htmlFor="org-plan">Plan</Label>
                                 <div className="flex gap-2">
-                                    <select
-                                        id="org-plan"
+                                    <Select
                                         value={orgPlan}
-                                        onChange={(e) =>
-                                            setOrgPlan(e.target.value as 'starter' | 'pro' | 'enterprise')
-                                        }
-                                        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                                        onValueChange={(value) => {
+                                            if (value) setOrgPlan(value as 'starter' | 'pro' | 'enterprise');
+                                        }}
                                     >
-                                        <option value="starter">Starter</option>
-                                        <option value="pro">Pro</option>
-                                        <option value="enterprise">Enterprise</option>
-                                    </select>
+                                        <SelectTrigger id="org-plan" className="w-full">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="starter">Starter</SelectItem>
+                                            <SelectItem value="pro">Pro</SelectItem>
+                                            <SelectItem value="enterprise">Enterprise</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                     <Button type="submit" disabled={creatingOrg}>
                                         {creatingOrg ? 'Creating…' : 'Create'}
                                     </Button>
