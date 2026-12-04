@@ -135,14 +135,22 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
             )}
 
             {tenancyInfo?.isSuperAdminView && (
-                <Alert className="mt-4 border-amber-500/40 bg-amber-500/8 text-amber-900 dark:text-amber-200">
+                <Alert className="mt-4 border-amber-500/35 bg-amber-500/8 text-amber-950 dark:text-amber-200">
                     <ShieldCheckIcon className="text-amber-600 dark:text-amber-400" />
                     <AlertTitle>Super Admin Inspection Mode</AlertTitle>
-                    <AlertDescription>
-                        You are not a direct member of <strong>{tenancyInfo.orgName}</strong> — you are viewing its
-                        physical tenant database (<code className="font-mono text-xs">{tenancyInfo.dbPath}</code>) with
-                        Super Admin privileges. Use the organization switcher in the bottom-left sidebar to jump
-                        between any tenant.
+                    <AlertDescription className="text-amber-900/85 dark:text-amber-200/80">
+                        <p>
+                            You are not a direct member of{' '}
+                            <strong className="font-medium text-amber-950 dark:text-amber-100">
+                                {tenancyInfo.orgName}
+                            </strong>{' '}
+                            — you are viewing its isolated tenant database{' '}
+                            <code className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-xs text-amber-950 dark:text-amber-100">
+                                {tenancyInfo.dbPath}
+                            </code>{' '}
+                            with Super Admin privileges. Use the organization switcher in the bottom-left sidebar to
+                            jump between any tenant.
+                        </p>
                     </AlertDescription>
                 </Alert>
             )}
