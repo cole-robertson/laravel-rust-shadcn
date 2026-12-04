@@ -39,6 +39,7 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { User } from '@/types/inertia';
 
 const mainNav = [{ title: 'Dashboard', href: '/dashboard', icon: HouseIcon }];
@@ -140,16 +141,29 @@ export default function AppLayout({
                 <header className="flex h-12 items-center gap-2 border-b px-4">
                     <SidebarTrigger className="-ml-1" />
                     {tenancy?.activeOrg && (
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <DatabaseIcon className="size-3.5" />
-                            <span className="font-mono text-foreground">
+                        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                            <DatabaseIcon className="size-3.5 shrink-0" />
+                            <span className="truncate font-mono text-foreground">
                                 tenant_{tenancy.activeOrg.slug}
                             </span>
                             {tenancy.isSuperAdminView && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-amber-500/30 dark:text-amber-400">
-                                    <ShieldCheckIcon className="size-3" />
-                                    Super Admin View
-                                </span>
+                                <Tooltip>
+                                    <TooltipTrigger
+                                        render={
+                                            <span className="inline-flex shrink-0 cursor-default items-center gap-1.5 rounded-full bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-amber-500/25 dark:text-amber-400" />
+                                        }
+                                    >
+                                        <ShieldCheckIcon className="size-3 shrink-0" />
+                                        <span>Super Admin</span>
+                                        <span className="hidden text-amber-700/75 sm:inline dark:text-amber-300/75">
+                                            · Inspecting {tenancy.activeOrg.name} (non-member)
+                                        </span>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="bottom" align="start">
+                                        You are not a direct member of {tenancy.activeOrg.name} — viewing its isolated
+                                        tenant database with Super Admin privileges. Switch tenants from the sidebar.
+                                    </TooltipContent>
+                                </Tooltip>
                             )}
                         </div>
                     )}
