@@ -18,7 +18,7 @@ fn database(env: &Env) -> Database {
         .filter(|value| !value.trim().is_empty())
         .unwrap_or_else(|| {
             if env_litebucket_enabled(env) {
-                laravel_rust_litebucket::database_url_strict("central/main")
+                laravel_litebucket::database_url_strict("central/main")
             } else {
                 "sqlite://storage/database/central.sqlite3?mode=rwc".to_owned()
             }

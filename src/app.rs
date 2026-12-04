@@ -4,9 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use laravel::container::Container;
 use laravel::foundation::{Application, ApplicationBuilder, ServiceProvider};
 use laravel::{inertia, model};
-use laravel_rust_litebucket::{
-    WithLiteBucket, s3_discover_tenants, s3_shred_tenant, s3_tenant_exists, tenanted_database_url,
-};
+use laravel_litebucket::prelude::*;
 use laravel_tenanted::WithTenancy;
 
 use crate::central_migrations;
@@ -94,7 +92,7 @@ impl ServiceProvider for EphemeralDemoBootstrapProvider {
             tracing::info!("empty central database detected — seeding demo personas & tenant DBs");
             crate::seeders::database().await?;
             if litebucket_active() {
-                let _ = tokio::task::spawn_blocking(laravel_rust_litebucket::flush_all_open_dbs).await;
+                let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
             }
         } else if litebucket_active() {
             tracing::info!(
@@ -112,8 +110,6 @@ pub fn configure() -> ApplicationBuilder {
 }
 
 pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuilder {
-    let use_litebucket_tenants = tenant_url.is_none() && litebucket_active();
-
     Application::configure()
         .with_litebucket()
         .with_migrations(migrations())
@@ -124,11 +120,8 @@ pub fn configure_with_tenant_url(tenant_url: Option<String>) -> ApplicationBuild
         .with_tenancy_using(move |t| {
             if let Some(url) = tenant_url {
                 t.database(url);
-            } else if use_litebucket_tenants {
-                t.database(tenanted_database_url("tenants/{tenant}/main"))
-                    .check_exists(s3_tenant_exists("tenants/{tenant}/main"))
-                    .discover_tenants(s3_discover_tenants("tenants/"))
-                    .on_delete(s3_shred_tenant("tenants/{tenant}/main"));
+            } else {
+                t.litebucket_from_env();
             }
             t.session("active_org")
                 .central_connection("central")

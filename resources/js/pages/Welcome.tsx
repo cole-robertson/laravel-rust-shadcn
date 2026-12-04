@@ -13,7 +13,7 @@ interface Props {
 const links = [
     { label: 'LiteBucket documentation (litebucket.dev)', href: 'https://litebucket.dev' },
     { label: 'laravel-tenanted documentation (tenanted.dev)', href: 'https://tenanted.dev' },
-    { label: 'laravel-rust-litebucket on crates.io', href: 'https://crates.io/crates/laravel-rust-litebucket' },
+    { label: 'laravel-litebucket on crates.io', href: 'https://crates.io/crates/laravel-litebucket' },
     { label: 'LiteBucket on GitHub', href: 'https://github.com/cole-robertson/litebucket' },
 ];
 
@@ -51,7 +51,7 @@ export default function Welcome({ laravelVersion }: Props) {
                         <CardDescription>
                             Durable database-per-tenant SQLite stored directly in Laravel Cloud Object Storage (R2) —
                             zero Postgres, zero sidecar, zero persistent disk. Powered by{' '}
-                            <code className="font-mono text-xs text-foreground">laravel-rust-litebucket</code> and{' '}
+                            <code className="font-mono text-xs text-foreground">laravel-litebucket</code> and{' '}
                             <code className="font-mono text-xs text-foreground">laravel-tenanted</code>.
                         </CardDescription>
                     </CardHeader>

@@ -191,7 +191,7 @@ pub async fn store(
     .await?;
 
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_rust_litebucket::flush_all_open_dbs).await;
+        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
     }
 
     session.put("active_org", &org.slug);

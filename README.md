@@ -13,7 +13,7 @@ A full Laravel for Rust starter kit with registration, login, logout, password r
 - **Branches:**
   - `main`: clean `laravel-rust 0.2` + `shadcn/laravel-starter-kits/rust-react` + Auth + Dashboard baseline.
   - `tenancy-org-switcher`: adds database-per-tenant org switcher & super-admin inspection via [`laravel-tenanted 0.2`](https://tenanted.dev).
-  - `litebucket-demo`: adds durable S3/R2 SQLite with per-tenant HKDF encryption via [`laravel-rust-litebucket 0.2`](https://litebucket.dev).
+  - `litebucket-demo`: adds durable S3/R2 SQLite with per-tenant HKDF encryption via [`laravel-litebucket 0.2`](https://litebucket.dev).
 
 ## Agent skills
 

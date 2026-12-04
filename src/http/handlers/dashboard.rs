@@ -55,7 +55,7 @@ pub async fn show(auth: Auth<User>, session: Session) -> laravel::Result<Page> {
     let durable = crate::app::litebucket_active();
     let bucket = crate::app::bucket_label();
     let expected_prefix = format!("tenants/{}/main", org.slug);
-    let lb_stats = laravel_rust_litebucket::all_open_dbs_stats()
+    let lb_stats = laravel_litebucket::all_open_dbs_stats()
         .into_iter()
         .find(|s| s.prefix == expected_prefix);
 

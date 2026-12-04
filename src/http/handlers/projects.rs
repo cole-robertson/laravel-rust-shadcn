@@ -55,7 +55,7 @@ pub async fn store(
     let _ = laravel::cache::forget("project_count").await;
 
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_rust_litebucket::flush_all_open_dbs).await;
+        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
     }
 
     Ok(redirect!(dashboard::show).with("status", format!("Created project \"{}\"", input.name.trim())))
@@ -84,7 +84,7 @@ pub async fn toggle(
         .await?;
 
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_rust_litebucket::flush_all_open_dbs).await;
+        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
     }
 
     Ok(redirect!(dashboard::show))
@@ -106,7 +106,7 @@ pub async fn destroy(
     let _ = laravel::cache::forget("project_count").await;
 
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_rust_litebucket::flush_all_open_dbs).await;
+        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
     }
 
     Ok(redirect!(dashboard::show).with("status", format!("Deleted project \"{}\"", project.name)))

@@ -4,7 +4,7 @@ use serde_json::json;
 pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
     route.get("/litebucket-stats", async || {
-        let dbs = laravel_rust_litebucket::all_open_dbs_stats();
+        let dbs = laravel_litebucket::all_open_dbs_stats();
         (
             [("cache-control", "no-store")],
             Json(json!({
@@ -21,7 +21,7 @@ pub fn routes(route: &mut Router) {
                 ("content-type", "text/plain; version=0.0.4"),
                 ("cache-control", "no-store"),
             ],
-            laravel_rust_litebucket::metrics_prometheus(),
+            laravel_litebucket::metrics_prometheus(),
         )
     });
 }
