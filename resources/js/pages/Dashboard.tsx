@@ -143,7 +143,8 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                         </CardTitle>
                         <CardDescription>
                             Calls <code className="font-mono text-xs">laravel_tenanted::create(slug)</code> to create
-                            and migrate a dedicated physical SQLite file on disk, then switches your session into it.
+                            and migrate a dedicated physical SQLite file on disk, then opens{' '}
+                            <code className="font-mono text-xs">/orgs/{previewSlug || '{slug}'}/dashboard</code>.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
