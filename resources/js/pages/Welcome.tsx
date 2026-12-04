@@ -78,7 +78,7 @@ export default function Welcome({ laravelVersion }: Props) {
                     </CardContent>
                     <CardFooter>
                         <p className="text-xs text-muted-foreground">
-                            Laravel Rust v{laravelVersion} · laravel-tenanted v0.1
+                            Laravel Rust v{laravelVersion} · laravel-tenanted v0.2
                         </p>
                     </CardFooter>
                 </Card>

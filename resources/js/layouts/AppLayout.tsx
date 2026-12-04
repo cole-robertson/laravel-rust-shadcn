@@ -42,8 +42,6 @@ import { Toaster } from '@/components/ui/sonner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { User } from '@/types/inertia';
 
-const mainNav = [{ title: 'Dashboard', href: '/dashboard', icon: HouseIcon }];
-
 const footerNav = [
     { title: 'laravel-tenanted', href: 'https://github.com/cole-robertson/laravel-tenanted', icon: CodeXmlIcon },
     { title: 'Documentation', href: 'https://tenanted.dev', icon: BookOpenIcon },
@@ -59,6 +57,8 @@ export default function AppLayout({
     const { name, auth, tenancy } = usePage().props;
     const { url } = usePage();
     const user = auth.user!;
+    const dashboardHref = tenancy?.activeOrg ? `/orgs/${tenancy.activeOrg.slug}/dashboard` : '/dashboard';
+    const navItems = [{ title: 'Dashboard', href: dashboardHref, icon: HouseIcon }];
 
     return (
         <SidebarProvider>
@@ -66,7 +66,7 @@ export default function AppLayout({
                 <SidebarHeader>
                     <SidebarMenu>
                         <SidebarMenuItem>
-                            <SidebarMenuButton size="lg" render={<Link href="/dashboard" />}>
+                            <SidebarMenuButton size="lg" render={<Link href={dashboardHref} />}>
                                 <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
                                     {name.charAt(0)}
                                 </span>
@@ -82,23 +82,26 @@ export default function AppLayout({
                 <SidebarContent role="navigation" aria-label="Main">
                     <SidebarGroup>
                         <SidebarMenu>
-                            {mainNav.map((item) => (
-                                <SidebarMenuItem key={item.href}>
-                                    <SidebarMenuButton
-                                        isActive={url.startsWith(item.href)}
-                                        tooltip={item.title}
-                                        render={
-                                            <Link
-                                                href={item.href}
-                                                aria-current={url.startsWith(item.href) ? 'page' : undefined}
-                                            />
-                                        }
-                                    >
-                                        <item.icon />
-                                        <span>{item.title}</span>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
+                            {navItems.map((item) => {
+                                const isActive = url.startsWith('/dashboard') || url.includes('/dashboard');
+                                return (
+                                    <SidebarMenuItem key={item.title}>
+                                        <SidebarMenuButton
+                                            isActive={isActive}
+                                            tooltip={item.title}
+                                            render={
+                                                <Link
+                                                    href={item.href}
+                                                    aria-current={isActive ? 'page' : undefined}
+                                                />
+                                            }
+                                        >
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                );
+                            })}
                         </SidebarMenu>
                     </SidebarGroup>
 

@@ -1,4 +1,4 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Building2Icon, CheckIcon, ChevronsUpDownIcon, PlusIcon, ShieldCheckIcon } from 'lucide-react';
 
 import {
@@ -11,7 +11,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarMenuButton, useSidebar } from '@/components/ui/sidebar';
-import type { OrgSummary } from '@/types/inertia';
 
 function orgInitials(name: string) {
     return name
@@ -32,17 +31,12 @@ export function OrgSwitcher({ onCreateOrg }: { onCreateOrg?: () => void }) {
     const memberOrgs = organizations.filter((org) => org.isMember);
     const superAdminOrgs = isSuperAdmin ? organizations.filter((org) => !org.isMember) : [];
 
-    function switchTo(org: OrgSummary) {
-        if (activeOrg?.slug === org.slug) return;
-        router.post('/organizations/switch', { slug: org.slug }, { preserveScroll: true });
-    }
-
     function handleCreate() {
         if (onCreateOrg) {
             onCreateOrg();
             return;
         }
-        router.visit('/dashboard?new-org=1');
+        router.visit(activeOrg ? `/orgs/${activeOrg.slug}/dashboard?new-org=1` : '/dashboard?new-org=1');
     }
 
     return (
@@ -96,7 +90,11 @@ export function OrgSwitcher({ onCreateOrg }: { onCreateOrg?: () => void }) {
                     <DropdownMenuGroup>
                         <DropdownMenuLabel>Your Organizations</DropdownMenuLabel>
                         {memberOrgs.map((org) => (
-                            <DropdownMenuItem key={org.slug} onSelect={() => switchTo(org)} className="gap-2 py-1.5">
+                            <DropdownMenuItem
+                                key={org.slug}
+                                render={<Link href={`/orgs/${org.slug}/dashboard`} />}
+                                className="gap-2 py-1.5"
+                            >
                                 <span className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-muted text-[11px] font-medium">
                                     {orgInitials(org.name)}
                                 </span>
@@ -123,7 +121,7 @@ export function OrgSwitcher({ onCreateOrg }: { onCreateOrg?: () => void }) {
                             {superAdminOrgs.map((org) => (
                                 <DropdownMenuItem
                                     key={org.slug}
-                                    onSelect={() => switchTo(org)}
+                                    render={<Link href={`/orgs/${org.slug}/dashboard`} />}
                                     className="gap-2 py-1.5"
                                 >
                                     <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-amber-500/30 bg-amber-500/10 text-[11px] font-medium text-amber-700 dark:text-amber-400">

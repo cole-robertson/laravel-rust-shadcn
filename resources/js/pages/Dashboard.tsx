@@ -60,10 +60,10 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
 
     function handleCreateProject(e: FormEvent) {
         e.preventDefault();
-        if (!projectName.trim()) return;
+        if (!projectName.trim() || !tenancyInfo) return;
         setCreatingProject(true);
         router.post(
-            '/projects',
+            `/orgs/${tenancyInfo.orgSlug}/projects`,
             { name: projectName.trim(), status: 'active' },
             {
                 preserveScroll: true,
@@ -241,7 +241,7 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
                             Evictions: <span className="font-mono text-foreground">{tenancyInfo.evictions}</span> ·
-                            Resolved from signed session <code className="font-mono">active_org</code>
+                            Resolved from URL <code className="font-mono">/orgs/{tenancyInfo.orgSlug}</code>
                         </CardContent>
                     </Card>
 
@@ -352,7 +352,7 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                                                 size="sm"
                                                 onClick={() =>
                                                     router.post(
-                                                        `/projects/${project.id}/toggle`,
+                                                        `/orgs/${tenancyInfo.orgSlug}/projects/${project.id}/toggle`,
                                                         {},
                                                         { preserveScroll: true },
                                                     )
@@ -366,7 +366,7 @@ export default function Dashboard({ projects, tenancyInfo }: DashboardProps) {
                                                 size="icon"
                                                 aria-label={`Delete ${project.name}`}
                                                 onClick={() =>
-                                                    router.delete(`/projects/${project.id}`, {
+                                                    router.delete(`/orgs/${tenancyInfo.orgSlug}/projects/${project.id}`, {
                                                         preserveScroll: true,
                                                     })
                                                 }

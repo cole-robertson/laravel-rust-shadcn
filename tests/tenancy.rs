@@ -71,8 +71,14 @@ async fn org_switcher_isolates_tenant_databases_and_enforces_super_admin(
     })
     .await?;
 
-    // Regular member Alice sees Acme's project on dashboard and CANNOT switch into Globex (403).
+    // Visiting `/dashboard` redirects Alice straight to her default org URL `/orgs/acme/dashboard`.
     app.get("/dashboard")
+        .acting_as(&alice)
+        .await
+        .assert_redirect_to("/orgs/acme/dashboard");
+
+    // Regular member Alice sees Acme's project on `/orgs/acme/dashboard` and CANNOT access Globex (403).
+    app.get("/orgs/acme/dashboard")
         .acting_as(&alice)
         .await
         .assert_ok()
@@ -81,22 +87,27 @@ async fn org_switcher_isolates_tenant_databases_and_enforces_super_admin(
         .equals("tenancyInfo.orgSlug", "acme")
         .equals("projects.0.name", "Acme Secret Project");
 
+    app.get("/orgs/globex/dashboard")
+        .acting_as(&alice)
+        .await
+        .assert_forbidden();
+
     app.post("/organizations/switch")
         .acting_as(&alice)
         .form([("slug", "globex")])
         .await
         .assert_forbidden();
 
-    // Super Admin CAN switch into Globex even without membership and sees Globex's isolated DB.
+    // Super Admin CAN switch into Globex AND access both `/orgs/acme/dashboard` and
+    // `/orgs/globex/dashboard` independently (multi-tab isolation!).
     app.post("/organizations/switch")
         .acting_as(&admin)
         .form([("slug", "globex")])
         .await
-        .assert_redirect_to("/dashboard");
+        .assert_redirect_to("/orgs/globex/dashboard");
 
-    app.get("/dashboard")
+    app.get("/orgs/globex/dashboard")
         .acting_as(&admin)
-        .with_session(json!({ "active_org": "globex" }))
         .await
         .assert_ok()
         .assert_inertia()
@@ -104,6 +115,16 @@ async fn org_switcher_isolates_tenant_databases_and_enforces_super_admin(
         .equals("tenancyInfo.orgSlug", "globex")
         .equals("tenancyInfo.isSuperAdminView", true)
         .equals("projects.0.name", "Globex Confidential");
+
+    app.get("/orgs/acme/dashboard")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Dashboard")
+        .equals("tenancyInfo.orgSlug", "acme")
+        .equals("tenancyInfo.isSuperAdminView", false)
+        .equals("projects.0.name", "Acme Secret Project");
 
     Ok(())
 }
