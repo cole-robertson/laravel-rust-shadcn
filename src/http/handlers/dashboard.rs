@@ -46,7 +46,9 @@ pub async fn show_org(
     let (org, is_member) = authorize_org(&user, tenant.as_str()).await?;
 
     // Remember as default for future `/dashboard` visits (never overrides another tab's URL!).
-    session.put("active_org", &org.slug);
+    if session.get::<String>("active_org").as_deref() != Some(org.slug.as_str()) {
+        session.put("active_org", &org.slug);
+    }
 
     let projects = Project::query().order_by(Project::id.desc()).get().await?;
     let connection_name =

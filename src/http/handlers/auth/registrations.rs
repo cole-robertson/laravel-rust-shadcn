@@ -60,22 +60,31 @@ pub async fn store(
         }
         laravel_tenanted::create(&slug).await?;
 
-        let org = create!(Organization {
-            slug: slug.as_str(),
-            name: format!("{}'s Workspace", user.name),
-            plan: "starter",
-        })
-        .await?;
+        let workspace_name = format!("{}'s Workspace", user.name);
+        let workspace_slug = slug.clone();
+        let user_id = user.id;
+        let org = laravel::db::connection("central")?
+            .transaction(async |_tx| {
+                let org = create!(Organization {
+                    slug: workspace_slug.as_str(),
+                    name: workspace_name.as_str(),
+                    plan: "starter",
+                })
+                .await?;
 
-        create!(OrganizationMembership {
-            user_id: user.id,
-            organization_id: org.id,
-            role: "owner",
-        })
-        .await?;
+                create!(OrganizationMembership {
+                    user_id,
+                    organization_id: org.id,
+                    role: "owner",
+                })
+                .await?;
+
+                Ok(org)
+            })
+            .await?;
 
         if crate::app::litebucket_active() {
-            let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
+            let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_staged_dbs).await;
         }
 
         session.put("active_org", &org.slug);

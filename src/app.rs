@@ -92,7 +92,7 @@ impl ServiceProvider for EphemeralDemoBootstrapProvider {
             tracing::info!("empty central database detected — seeding demo personas & tenant DBs");
             crate::seeders::database().await?;
             if litebucket_active() {
-                let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
+                let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_staged_dbs).await;
             }
         } else if litebucket_active() {
             tracing::info!(

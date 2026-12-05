@@ -52,11 +52,9 @@ pub async fn store(
     })
     .await?;
 
-    // Tenant-scoped cache automatically clears `tenant:{slug}:project_count` only.
-    let _ = laravel::cache::forget("project_count").await;
-
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
+        let prefix = format!("tenants/{}/main", tenant.as_str());
+        let _ = tokio::task::spawn_blocking(move || laravel_litebucket::flush_prefix(&prefix)).await;
     }
 
     Ok(Redirect::to(org_dashboard).with("status", format!("Created project \"{}\"", input.name.trim())))
@@ -91,7 +89,8 @@ pub async fn toggle(
         .await?;
 
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
+        let prefix = format!("tenants/{}/main", tenant.as_str());
+        let _ = tokio::task::spawn_blocking(move || laravel_litebucket::flush_prefix(&prefix)).await;
     }
 
     Ok(Redirect::to(format!("/orgs/{}/dashboard", tenant.as_str())))
@@ -116,10 +115,9 @@ pub async fn destroy(
         .delete()
         .await?;
 
-    let _ = laravel::cache::forget("project_count").await;
-
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
+        let prefix = format!("tenants/{}/main", tenant.as_str());
+        let _ = tokio::task::spawn_blocking(move || laravel_litebucket::flush_prefix(&prefix)).await;
     }
 
     Ok(Redirect::to(format!("/orgs/{}/dashboard", tenant.as_str()))

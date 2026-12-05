@@ -176,22 +176,32 @@ pub async fn store(
     // Provision & migrate the new organization's isolated SQLite database first.
     laravel_tenanted::create(&slug).await?;
 
-    let org = create!(Organization {
-        slug: slug.as_str(),
-        name: input.name.trim(),
-        plan,
-    })
-    .await?;
+    let org_name = input.name.trim().to_owned();
+    let org_slug = slug.clone();
+    let org_plan = plan.to_owned();
+    let user_id = user.id;
+    let org = laravel::db::connection("central")?
+        .transaction(async |_tx| {
+            let org = create!(Organization {
+                slug: org_slug.as_str(),
+                name: org_name.as_str(),
+                plan: org_plan.as_str(),
+            })
+            .await?;
 
-    create!(OrganizationMembership {
-        user_id: user.id,
-        organization_id: org.id,
-        role: "owner",
-    })
-    .await?;
+            create!(OrganizationMembership {
+                user_id,
+                organization_id: org.id,
+                role: "owner",
+            })
+            .await?;
+
+            Ok(org)
+        })
+        .await?;
 
     if crate::app::litebucket_active() {
-        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_all_open_dbs).await;
+        let _ = tokio::task::spawn_blocking(laravel_litebucket::flush_staged_dbs).await;
     }
 
     session.put("active_org", &org.slug);
