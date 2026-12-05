@@ -45,17 +45,14 @@ pub async fn store(
     };
 
     // Completely vanilla laravel-rust create! — automatically writes to `tenant_{slug}`!
+    // In SyncMode::Batched, LiteBucket's Condvar flusher streams the LTX frame to R2
+    // immediately in the background without blocking this HTTP response.
     create!(Project {
         name: input.name.trim(),
         status,
         owner_email: user.email.as_str(),
     })
     .await?;
-
-    if crate::app::litebucket_active() {
-        let prefix = format!("tenants/{}/main", tenant.as_str());
-        let _ = tokio::task::spawn_blocking(move || laravel_litebucket::flush_prefix(&prefix)).await;
-    }
 
     Ok(Redirect::to(org_dashboard).with("status", format!("Created project \"{}\"", input.name.trim())))
 }
@@ -88,11 +85,6 @@ pub async fn toggle(
         .status(next_status)
         .await?;
 
-    if crate::app::litebucket_active() {
-        let prefix = format!("tenants/{}/main", tenant.as_str());
-        let _ = tokio::task::spawn_blocking(move || laravel_litebucket::flush_prefix(&prefix)).await;
-    }
-
     Ok(Redirect::to(format!("/orgs/{}/dashboard", tenant.as_str())))
 }
 
@@ -114,11 +106,6 @@ pub async fn destroy(
         .filter(Project::id.eq(project.id))
         .delete()
         .await?;
-
-    if crate::app::litebucket_active() {
-        let prefix = format!("tenants/{}/main", tenant.as_str());
-        let _ = tokio::task::spawn_blocking(move || laravel_litebucket::flush_prefix(&prefix)).await;
-    }
 
     Ok(Redirect::to(format!("/orgs/{}/dashboard", tenant.as_str()))
         .with("status", format!("Deleted project \"{}\"", project.name)))
