@@ -41,12 +41,21 @@ pub async fn show_org(
     auth: Auth<User>,
     session: Session,
     tenant: Tenant,
+    headers: laravel::axum::http::HeaderMap,
 ) -> laravel::Result<Page> {
     let user: User = auth.user().await?.ok_or_else(|| laravel::abort(401))?;
     let (org, is_member) = authorize_org(&user, tenant.as_str()).await?;
 
-    // Remember as default for future `/dashboard` visits (never overrides another tab's URL!).
-    if session.get::<String>("active_org").as_deref() != Some(org.slug.as_str()) {
+    let is_prefetch = headers
+        .get("purpose")
+        .or_else(|| headers.get("sec-purpose"))
+        .and_then(|v| v.to_str().ok())
+        .map(|v| v.to_ascii_lowercase().contains("prefetch"))
+        .unwrap_or(false);
+
+    // Remember as default for future `/dashboard` visits (never overrides another tab's URL,
+    // and never mutates session state during speculative Inertia hover prefetches!).
+    if !is_prefetch && session.get::<String>("active_org").as_deref() != Some(org.slug.as_str()) {
         session.put("active_org", &org.slug);
     }
 

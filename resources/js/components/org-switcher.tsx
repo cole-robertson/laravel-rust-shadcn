@@ -92,7 +92,13 @@ export function OrgSwitcher({ onCreateOrg }: { onCreateOrg?: () => void }) {
                         {memberOrgs.map((org) => (
                             <DropdownMenuItem
                                 key={org.slug}
-                                render={<Link href={`/orgs/${org.slug}/dashboard`} />}
+                                render={
+                                    <Link
+                                        href={`/orgs/${org.slug}/dashboard`}
+                                        prefetch={activeOrg?.slug !== org.slug ? 'hover' : false}
+                                        cacheFor="15s"
+                                    />
+                                }
                                 className="gap-2 py-1.5"
                             >
                                 <span className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-muted text-[11px] font-medium">
@@ -121,7 +127,13 @@ export function OrgSwitcher({ onCreateOrg }: { onCreateOrg?: () => void }) {
                             {superAdminOrgs.map((org) => (
                                 <DropdownMenuItem
                                     key={org.slug}
-                                    render={<Link href={`/orgs/${org.slug}/dashboard`} />}
+                                    render={
+                                        <Link
+                                            href={`/orgs/${org.slug}/dashboard`}
+                                            prefetch={activeOrg?.slug !== org.slug ? 'hover' : false}
+                                            cacheFor="15s"
+                                        />
+                                    }
                                     className="gap-2 py-1.5"
                                 >
                                     <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-amber-500/30 bg-amber-500/10 text-[11px] font-medium text-amber-700 dark:text-amber-400">
